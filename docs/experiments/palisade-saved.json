@@ -1,0 +1,39 @@
+{
+  "objects": 158,
+  "textures": 8,
+  "unpacked": [],
+  "shots": {
+    "01 \u00b7 Dawn collar": 84,
+    "02 \u00b7 Service 07": 79,
+    "03 \u00b7 Recovery": 84,
+    "04 \u00b7 Return": 84,
+    "05 \u00b7 Supply": 104,
+    "06 \u00b7 Saddles": 79,
+    "07 \u00b7 Charge": 96,
+    "08 \u00b7 First light": 110
+  },
+  "maxima": {
+    "eye": 6.397441799640054e-06,
+    "axis": 3.7726726833498965e-07,
+    "field": 1.3984145112999613e-06,
+    "saddlePosition": 0,
+    "saddleRotation": 8.769608756940517e-08,
+    "saddleScale": 0,
+    "corePosition": 2.950279395762582e-07,
+    "coreRotation": 7.314123571613522e-11,
+    "coreScale": 0,
+    "collarPosition": 6.47643620136402e-07,
+    "collarRotation": 3.816655467659899e-07,
+    "collarScale": 2.384185791015625e-07,
+    "buttonPosition": 7.238958955699872e-07,
+    "buttonRotation": 3.816655467659899e-07,
+    "buttonScale": 2.384185791015625e-07,
+    "lampPosition": 5.65459309846469e-07,
+    "lampRotation": 6.143906155510867e-08,
+    "lampScale": 1.1920928955078125e-07,
+    "lampLevel": 3.975746598605667e-08,
+    "DrumRoll": 5.93245900791716e-07,
+    "ArrayRoll": 5.93245900791716e-07,
+    "RadiatorRoll": 8.392410183148815e-07
+  }
+}

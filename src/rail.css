@@ -1,0 +1,116 @@
+.rvPilot{--cyan:#a5f4f5;--orange:#ffb270}
+.rvPilot .gcBoard{font-size:13px;gap:11px}
+.rvPilot .gcStick{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rvPilot .rvTrim{grid-template-columns:repeat(4,minmax(0,1fr))}
+.rvTrim b{font:19px/1 var(--mono)}
+.rvPilot .gcStick b{letter-spacing:0}
+.rvBody{display:grid;gap:10px}
+.rvTime,.rvPair,.rvResult>div{display:flex;justify-content:space-between;align-items:center;gap:5px}
+.rvResult{display:grid;gap:9px;font-size:13px}
+.rvTime,.rvPair,.rvRead,.rvResult b{font:13px var(--mono);color:#c4d3df}
+.rvTime small,.rvPair small{color:#9fb6c9;font-size:11px}
+.rvTime{padding-bottom:8px;border-bottom:1px solid #c4dafa22}
+.rvPair b,.rvRead b,.rvTime b,.rvResult b{font-weight:500;color:#f4fbff}
+.rvPair b{font-size:14px}
+.rvPair .good,.rvRead b{color:var(--cyan)}
+.rvTrack{position:relative;height:68px;font:12px var(--mono);margin-inline:3px}
+.rvTrack::before{content:"";position:absolute;top:31px;background:#5e7386;height:3px;width:100%}
+.rvTrack::after{content:"";position:absolute;inset:20px 0 auto;height:5px;background:repeating-linear-gradient(90deg,#b1c9d551 0 1px,transparent 1px 2%)}
+.rvTrack i{position:absolute;color:#8ca8bd;font-style:normal;transform:translateX(-50%)}
+.rvTrack i::after{content:"";position:absolute;left:50%;height:14px;top:24px;border-left:1px solid currentColor}
+.rvTrack i.active{color:var(--orange)}
+.rvTrack b,.rvTrack em,.rvTrack strong{position:absolute;transform:translateX(-50%);z-index:1}
+.rvTrack b{left:var(--goal);height:27px;top:18px;width:max(2.1%,13px);outline:1px solid #ffa76c;background:#ffb07a36}
+.rvTrack em{left:var(--here);width:19px;height:10px;top:51px;border-radius:2px;background:#dce9f1}
+.rvTrack em::before{content:"";position:absolute;top:-12px;width:14px;height:15px;background:#dce9f1;left:2.5px;clip-path:polygon(0 100%,50% 0,100% 100%)}
+.rvTrack strong{top:27px;left:var(--lead);width:11px;height:11px;transform:translateX(-50%) rotate(45deg);background:#133e46;border:2px solid var(--cyan)}
+.rvTrack.ready strong{background:var(--cyan);box-shadow:0 0 11px #4ff8ffb3}
+.rvRead{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.rvRead>div{padding:9px 7px;background:#1a2d3d;color:#c2d7e6;font-size:12px}
+.rvRead b{display:block;font-size:18px;line-height:1.25;margin-top:4px}
+.rvSensors small{font-size:11px;display:block;color:#adbecd}
+.rvSensors .alarm,.rvSensors .alarm b,.rvSensors .alarm small{color:#ffc28a;background:#472e1d}
+.rvFill{height:5px;background:#7cdcdf23;margin:10px 0}
+.rvFill i{display:block;height:100%;background:var(--cyan)}
+.rvOnward{background:#1b3447}
+.rvLens{width:var(--ap);height:var(--ap);position:absolute;top:calc(50% + var(--dy));left:calc(50% + var(--dx));transform:translate(-50%,-50%);--line:#fff}
+.rvLens.ready{--line:var(--cyan)}
+.rvLens span,.rvLens em,.rvLens i,.rvLens b{position:absolute;display:block;filter:drop-shadow(0 1px 2px #000b)}
+.rvLens i{height:2px;width:38%;top:calc(50% - 1px);left:31%;background:linear-gradient(90deg,var(--line) 44%,transparent 44% 56%,var(--line) 56%)}
+.rvLens b{width:2px;height:38%;left:calc(50% - 1px);top:31%;background:linear-gradient(0deg,var(--line) 44%,transparent 44% 56%,var(--line) 56%)}
+.rvLens em{inset:48.2%;border:1px solid var(--line);border-radius:100%}
+.rvLens span{inset:14%;border-radius:100%;outline:1px solid #ffffff8c;background:conic-gradient(var(--cyan) var(--t),transparent var(--t));mask:radial-gradient(closest-side,transparent calc(100% - 4px),#fff calc(100% - 3px))}
+#roverTouch{position:absolute;inset:0;pointer-events:auto;cursor:crosshair;touch-action:none;border-radius:50%}
+@media(max-width:873px),(max-aspect-ratio:98/100),(max-height:532px){
+ .rvPilot .gcBoard{gap:6px}
+ .rvBody,.rvResult{gap:6px}
+ .rvPilot .gcHint{min-height:31px;padding:5px 9px;font-size:12px;line-height:1.34}
+ .rvTime{padding-bottom:4px;font-size:12px}
+ .rvRead>div{padding:4px 6px;font-size:11px}
+ .rvSensors small{display:inline;font-size:10px;white-space:nowrap}
+ .rvRead b{font-size:15px}
+ .rvPair,.rvPair b,.rvResult,.rvResult b{font-size:12px}
+ .rvTrack{height:56px;margin-top:-4px}
+ .rvTrack em{top:46px;height:8px}
+}
+@media(max-height:648px),(max-width:382px){
+ .rvPilot .gcBoard{gap:4px}
+ .rvPilot .gcActions button:not(.ib),.rvPilot .gcStick button,.rvPilot .rvOnward{font-size:12px;line-height:1.05;min-height:31px;padding-block:4px}
+ .rvPilot .gcHint{padding:3px 7px;min-height:27px}
+ .rvBody,.rvResult{gap:4px}
+ .rvPilot .gcHeading h2{font-size:14px}
+ .rvTime{padding-bottom:2px}
+ .rvRead>div{padding:4px}
+ .rvRead b{margin:1px 0 0}
+ .rvTrack{zoom:.87}
+ .rvPilot .gcStick button,.rvPilot .gcActions button{gap:2px}
+}
+@media(max-height:370px),(max-width:360px){
+ .rvPilot .gcStick small,.rvPilot .gcCam small{display:none}
+ .rvPilot .gcBoard{padding:6px 8px}
+ .rvPilot .gcHeading{gap:4px}
+ .rvPilot .gcHeading span{font-size:12px}
+ .rvPilot .gcHint{font-size:11px}
+ .rvPilot .gcActions button.gcRate{flex:0 0 37px;min-width:37px;padding-inline:2px}
+}
+
+/* EVA 35. Keep the tool visible on the same framing gate as the rover. */
+.etAim{display:grid;grid-template-columns:37% 1fr;gap:12px;align-items:center}
+.etGrid,.etBar{position:relative;background-color:#060f1c;border:1px solid #a8cde838;border-radius:4px}
+.etGrid{height:108px;background-image:linear-gradient(to right,#739ebc26 1px,transparent 1px),linear-gradient(#739ebc26 1px,transparent 1px);background-size:9.68% 10.46%;background-position:50% 50%}
+.etGrid:after,.etGrid:before{content:"";position:absolute;inset:0 50%;border-left:1px solid #87d6da66}
+.etGrid:before{inset:50% 0;border:0;border-top:1px solid #87d6da66}
+.etGrid i,.etBar em{position:absolute;translate:-50% -50%;rotate:45deg;display:block;width:10px;height:10px;background:var(--orange);border:1px solid white;box-shadow:0 0 6px #ff8b204d;pointer-events:none;z-index:1}
+.etGrid.ok i,.ok .etBar em{background:var(--cyan)}
+#boltTouch{position:absolute;inset:0;touch-action:none;cursor:crosshair;z-index:2}
+.etRead,.etMeter{display:grid;gap:9px}
+.etPad{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+.etPad button{font-size:18px;min-height:38px;padding:3px}
+.etBar{height:20px;margin:4px 7px 4px 5px;background-image:repeating-linear-gradient(90deg,#87d6da33 0 1px,transparent 1px 5%)}
+.etBar i,.etBar b{position:absolute;display:block}
+.etBar i{inset:34% auto 34% 0;background:#e0eaffcc}
+.etBar b{top:-3px;bottom:-3px;background:#6ff8ff39;border:1px solid var(--cyan)}
+.etBar em{top:50%}
+.etMeter.ok span{color:var(--cyan)}
+.etMeter.bad span{color:#ff915d}
+.evaPilot .gcBoard .gcActions .primary.etNow{background:#9ceff0;border-color:white}
+.etRing{position:absolute;translate:-50% -50%;aspect-ratio:1;border:2px solid var(--orange);border-radius:50%;box-shadow:inset 0 0 2px #170901,0 0 2px #170901;opacity:.84;mask:conic-gradient(transparent 3%,#fff 3% 22%,transparent 22% 28%,#fff 28% 47%,transparent 47% 53%,#fff 53% 72%,transparent 72% 78%,#fff 78% 97%,transparent 97%);pointer-events:none}
+.etRing.centred{border:2px solid var(--cyan);opacity:1}
+.rvPilot .gcBoard .gcActions button.gcRate{min-width:38px}
+.rvPilot .gcBoard .gcActions button.gcRate:focus-visible{outline-offset:0}
+.rvBranches{display:flex;gap:6px}
+.rvBranches button{flex:1;justify-content:center;min-height:34px}
+@media(max-width:873px),(max-aspect-ratio:98/100),(max-height:532px){
+ .etAim{grid-template-columns:32% 1fr;gap:10px}
+ .etGrid{height:72px}
+ .etRead,.etMeter{gap:5px}
+ .etPad button{min-height:35px}
+ .etBar{height:15px}
+}
+@media(max-height:648px),(max-width:382px){
+ .etAim{grid-template-columns:31% 1fr;gap:8px}
+ .etGrid{height:61px}
+ .etRead,.etMeter{gap:4px}
+ .etPad button{min-height:32px}
+ .etBar{height:13px}
+}

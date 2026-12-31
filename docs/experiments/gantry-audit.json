@@ -1,0 +1,81 @@
+{
+  "instances": 132,
+  "cuts": 9,
+  "frames": 960,
+  "stride": 1,
+  "images": {
+    "ceramic.png": 1698737,
+    "GIBS | day": 347126,
+    "GIBS | lights": 378021,
+    "GIBS | night": 291674,
+    "GIBS | weather": 1005564,
+    "GIBS | world": 711703,
+    "polyimide.png": 2350649
+  },
+  "linkedObjects": [],
+  "maxTransform": 7.277636733249437e-07,
+  "maxEye": 0,
+  "maxAim": 4.805480091749757e-07,
+  "maxSun": 3.823815947517059e-05,
+  "contacts": {
+    "1": {},
+    "123": {},
+    "152": {},
+    "195": {},
+    "298": {},
+    "338": {},
+    "388": {},
+    "417": {},
+    "468": {},
+    "496": {},
+    "572": {},
+    "609": {},
+    "707": {},
+    "789": {},
+    "816": {},
+    "829": {},
+    "886": {},
+    "960": {}
+  },
+  "tangentPairs": {
+    "1": {
+      "FarFace \u00b7 cargo / Berth \u00b7 6": 128
+    },
+    "123": {
+      "FarRam4 \u00b7 0 / FarSocket \u00b7 0": 48,
+      "FarFace \u00b7 cargo / Berth \u00b7 6": 128
+    },
+    "152": {
+      "FarRam4 \u00b7 0 / FarSocket \u00b7 0": 48,
+      "FarFace \u00b7 cargo / Berth \u00b7 6": 128
+    },
+    "195": {
+      "FarRam4 \u00b7 0 / FarSocket \u00b7 0": 48
+    },
+    "298": {},
+    "338": {},
+    "388": {},
+    "417": {},
+    "468": {},
+    "496": {},
+    "572": {},
+    "609": {},
+    "707": {},
+    "789": {
+      "FarRam4 \u00b7 0 / FarSocket \u00b7 0": 48
+    },
+    "816": {
+      "FarRam4 \u00b7 0 / FarSocket \u00b7 0": 48
+    },
+    "829": {
+      "FarRam4 \u00b7 0 / FarSocket \u00b7 0": 48,
+      "FarFace \u00b7 cargo / Berth \u00b7 1": 128
+    },
+    "886": {
+      "FarFace \u00b7 cargo / Berth \u00b7 1": 128
+    },
+    "960": {
+      "FarFace \u00b7 cargo / Berth \u00b7 1": 128
+    }
+  }
+}

@@ -1,0 +1,274 @@
+/* ECHO optical desk. Left hand is reserved for the working telescope. */
+.rxStage{
+ --fade:#fc917b;--fast:#ffc080;--safe:#79d8ee;--deck:clamp(310px,29.7vw,398px);--gap:10px;
+ position:absolute;inset:0;pointer-events:none;isolation:isolate;
+ background:linear-gradient(270deg,rgba(0,6,16,.42),transparent 50%),
+  linear-gradient(0deg,#000713cb,transparent 21%);
+ font-size:13px;letter-spacing:.02em
+}
+.rxStage>header,.rxStage>footer{position:absolute;left:var(--pad);right:calc(var(--deck) + var(--pad) + 24px);text-shadow:0 1px 4px #010711}
+.rxStage>header{display:flex;flex-direction:column;gap:16px;top:max(83px,11vh)}
+.rxView{display:flex;align-items:center;gap:6px}
+.rxView button,.rxDeck button{pointer-events:auto;font:inherit;letter-spacing:0;gap:5px;color:#dae5ef;border:1px solid var(--edge);border-radius:4px;background:rgba(6,17,30,.85);min-height:37px;padding:0 10px;white-space:nowrap}
+.rxView button{font-weight:700;font-size:12px}
+.rxView button svg{width:15px;height:15px}
+.rxView .rxExit{background:#01091180}
+.rxView button[aria-pressed=true],.rxView button:hover{color:var(--fast);border-color:#ffaf6670}
+.rxStage>header>small{color:#c1d2e7;font:500 11px var(--mono);letter-spacing:.137em}
+.rxStage>footer{bottom:max(23px,4vh);display:grid;gap:9px}
+.rxStage>footer p{color:#fff1dd;font-size:clamp(13px,1.04vw,16px);line-height:1.5}
+.rxSignal{display:flex;flex-wrap:wrap;gap:7px 23px;font:500 12px var(--mono);color:#cae9fa}
+.rxStage.replay>header>small,.rxStage.replay>footer p{color:var(--teal)}
+.rxDeck{
+ position:absolute;right:var(--pad);width:var(--deck);bottom:var(--pad);top:max(81px,10vh);
+ margin:auto;height:max-content;max-height:calc(100% - 98px - min(var(--pad),35px));padding:clamp(14px,1.21vw,20px);
+ color:#f3f8ff;display:flex;flex-direction:column;align-items:stretch;gap:var(--gap);
+ background:linear-gradient(128deg,#09182df0,#050d19f7 72%);
+ border:1px solid #afd5ff35;border-radius:9px;box-shadow:0 12px 48px #02081733;
+ overflow:auto;scrollbar-width:thin;scrollbar-color:#a0b6cc54 transparent;pointer-events:auto;overscroll-behavior:contain
+}
+.rxDeck>*{flex:none;min-width:0}
+.rxDeck button{font-size:12px;background-color:#102236}
+.rxDeck button svg{width:16px;height:16px}
+.rxDeck button:hover:not(:disabled){color:#fff0ca;border-color:#f2b97b9c;background-color:#304052}
+.rxDeck button.primary,.rxDeck button.primary:hover:not(:disabled){font-weight:700;color:#091524;border:0;background:var(--fast)}
+.rxDeck button.primary:hover:not(:disabled){background:#ffd294}
+.rxOrder,.rxOrder>div,.rxScore,.rxWord,.rxLegend,.rxStation,.rxReadingRow,.rxCoding,.rxPlay,.rxEnd>div{display:flex;align-items:center}
+.rxOrder,.rxWord,.rxReadingRow{justify-content:space-between}
+.rxOrder{gap:7px}
+.rxOrder>b{font-size:clamp(17px,1.51vw,23px);letter-spacing:.02em;line-height:1.18}
+.rxOrder>div{gap:2px}
+.rxOrder button{border:none;min-height:31px;min-width:30px;padding:2px 6px;font:500 12px var(--mono);background:transparent;color:#98aec8}
+.rxOrder button.on,.rxCoding button.on{background:#ffb9751c;border-color:#ffbe7975;color:var(--fast)}
+.rxScore{gap:10px;line-height:1}
+.rxScore>b{font-size:25px;letter-spacing:0;white-space:nowrap}
+.rxScore small{color:#8da3bc;font-size:14px}
+.rxScore>span:last-child{margin-left:auto;color:#bdcfe4;font:500 11px var(--mono);white-space:nowrap}
+.rxDeck .stars{gap:4px}
+.rxWord{font-size:11px;color:#b6c9df;line-height:1.5}
+.rxWord b{font:500 11px var(--mono);color:var(--teal)}
+.rxLegend{gap:11px;border-top:1px solid var(--edge);padding-top:12px;font-size:11px;color:#bbcadb}
+.rxLegend span{display:inline-flex;align-items:center;gap:4px}
+.rxLegend span:before{content:'';display:inline-block;width:7px;height:7px;border-radius:1px}
+.rxGold:before,.rxBand.tier2{background:var(--fast)}
+.rxBlue:before,.rxBand.tier1{background:var(--safe)}
+.rxRed:before,.rxBand.tier0{background:repeating-linear-gradient(115deg,#71374a 0 2px,#f18b7a 2px 4px)}
+.rxLegend b{margin-left:auto;font:500 12px var(--mono);color:#e3eefb;white-space:nowrap}
+.rxChannels{display:grid;gap:5px}
+.rxDeck .rxRow{display:grid;grid-template-columns:1fr;align-content:center;justify-content:stretch;gap:5px;background:#9ac5e807;border:1px solid #a8c6e224;text-align:left;padding:7px 10px 8px;min-height:57px;border-radius:5px}
+.rxDeck .rxRow.sel{background:linear-gradient(91deg,#85563242,#ffbd7512);border-color:#ffb3748c}
+.rxDeck .rxRow:disabled,.rxDeck button.boost:disabled{opacity:1}
+.rxStation{gap:9px;line-height:1.28;letter-spacing:0}
+.rxStation>b{color:#c9d5e7;font:500 13px var(--mono)}
+.rxRow.sel .rxStation>b{color:var(--fast)}
+.rxStation>span:not(.rxTally){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:33%;color:#dae6f6}
+.rxStation small,.rxTally{font:500 12px var(--mono)}
+.rxStation small{min-width:47px;color:#8fa5bd;text-align:right;font-size:11px}
+.rxRow.live small{color:#e9f3ff}
+.rxTally{margin-left:auto;display:flex;align-items:center;gap:5px}
+.rxTally.ok,.rxRow.done small,.rxDeck button.boost{color:var(--teal)}
+.rxTally svg{width:14px!important;height:13px!important}
+.rxBandChart,.rxBar,.rxFrame{display:block;position:relative;background:#c7e1ff1c;height:7px;border-radius:1px}
+.rxBandChart{margin-top:2px}
+.rxBandChart i,.rxBandChart span{position:absolute;inset:0 auto 0 0}
+.rxBandChart span{background:#0d152bc4;border-right:1px solid white}
+.rxBandChart span:after{position:absolute;content:'';right:-1px;height:calc(100% + 5px);width:1px;background:#fff;top:-2.5px;box-shadow:0 0 4px #000}
+.rxBar{height:3px}
+.rxBar i,.rxFrame i{height:100%;display:block;background:var(--teal)}
+.rxBar b{position:absolute;top:-1px;width:1px;height:5px;background:#e5f5ff}
+.rxFeed,.rxEnd{display:grid;gap:var(--gap)}
+.rxReadingRow{font:500 12px var(--mono);color:var(--safe)}
+.rxReadingRow b{font-weight:500;letter-spacing:.05em;color:#d5e4f4}
+.rxFrame{height:2px;margin-top:-4px}
+.rxCoding,.rxPlay,.rxEnd>div{gap:6px}
+.rxCoding button,.rxEnd button{flex:1;padding-inline:4px}
+.rxCoding small{font:500 12px var(--mono)}
+.rxPlay button{min-height:41px;font-weight:600;padding-inline:8px}
+.rxPlay button.primary{flex:1}
+.rxPlay .rxRate{min-width:40px;font:500 13px var(--mono)}
+.rxPlay .ib{height:auto;width:34px}
+.rxPlay .ask{background:var(--fade);color:#101624}
+.rxEnd h3{font-size:17px;color:var(--fast)}
+.rxEnd p{font-size:12px;line-height:1.35}
+.rxFrost{position:absolute;z-index:-1;inset:0;color:#b2eddf;pointer-events:none}
+.rxOptic{
+ position:absolute;left:calc(50% + var(--optic-x,0px));top:calc(50% + var(--optic-y,0px));transform:translate(-50%,-50%);
+ width:var(--optic-d,53vh);height:var(--optic-d,53vh);border:1px solid #c7e2eb65;border-radius:50%;
+ background:radial-gradient(circle at 50% 50%,transparent 47%,#020b144d 66%,#00101994 70%,#243f55aa 71%);
+ box-shadow:0 0 0 200vmax #010712e8,inset 0 0 30px #0105126b
+}
+.rxOptic.locked:before{content:'';position:absolute;inset:0;border-radius:inherit;opacity:var(--fog);background:radial-gradient(ellipse at 42% 30%,#6789a5ab,#182535)}
+.rxBezel,.rxLines{position:absolute;inset:2.3%;border-radius:50%;pointer-events:none}
+.rxBezel{background:repeating-conic-gradient(#e4faff7f 0deg .26deg,transparent .26deg 3deg);mask:radial-gradient(closest-side,transparent 97%,black 97%)}
+.rxLines{inset:6.6%;background:linear-gradient(90deg,transparent calc(50% - .5px),#b6ece286 50%,transparent calc(50% + .75px)),linear-gradient(0deg,transparent calc(50% - .5px),#b6ece286 50%,transparent calc(50% + .75px));mask:radial-gradient(closest-side,transparent 68%,black 69%)}
+.rxOptic b,.rxOptic small,.rxOptic .rxReading{position:absolute;top:8%;left:50%;transform:translateX(-50%);font:500 clamp(9px,1.12vh,13px) var(--mono);white-space:nowrap;text-shadow:0 1px 3px #020819}
+.rxOptic small{top:auto;bottom:8.5%;color:#aec9d6}
+.rxOptic .rxReading{top:auto;bottom:-6%;color:#b4cede}
+.rxArrow{position:absolute;border:1px solid var(--fast);width:26px;height:26px}
+.rxArrow.edge{border:0;width:0;height:0;border-left:14px solid var(--fast);border-top:7px solid transparent;border-bottom:7px solid transparent}
+.rxOptic:not(.locked):after{content:'';position:absolute;inset:48%;border-radius:50%;border:1px solid #d9faf4bf}
+.kiteSlate .kRx{color:#162032;background:#ffc38e;font-size:12px;border-radius:4px;font-weight:700;min-height:33px;gap:6px}
+.kRx svg{width:15px}
+@media(max-height:800px){
+ .rxStage{--gap:8px}
+ .rxDeck{padding:12px;top:72px;bottom:18px;max-height:calc(100% - 90px)}
+ .rxDeck .rxRow{padding:6px 9px;gap:4px;min-height:52px}
+ .rxLegend{padding-top:7px}
+}
+@media(max-height:670px),(max-width:990px){
+ .rxStage{--gap:6px}
+ .rxDeck{padding:11px;top:66px;bottom:10px;max-height:calc(100% - 76px)}
+ .rxDeck .rxRow{min-height:42px;padding:5px 7px;gap:3px}
+ .rxBar{height:2px}
+ .rxOrder>b{font-size:16px}
+ .rxScore>b{font-size:20px}
+ .rxWord{display:none}
+ .rxLegend{padding-top:6px}
+ .rxStation>span:not(.rxTally){font-size:11px}
+ .rxChannels{gap:4px}
+ .rxStage>header{top:74px;gap:10px}
+ .rxStage>footer{gap:6px;bottom:15px}
+ .rxSignal{gap:6px 15px;font-size:11px}
+ .rxStage>footer p{font-size:12px}
+ .rxCoding button,.rxEnd button,.rxPlay button{min-height:33px}
+}
+@media(max-aspect-ratio:1/1){
+ .rxStage{--gap:6px;--deck:min(570px,93vw);display:grid;grid-template-rows:minmax(0,1fr) auto auto;row-gap:6px;justify-items:center;padding-bottom:max(11px,env(safe-area-inset-bottom));--tail:27px}
+ .rxDeck{position:static;grid-row:3;max-height:calc(100dvh - 185px);padding:11px}
+ .rxStage>header,.rxStage>footer{left:3.5vw;right:3.5vw}
+ .rxStage>header{top:max(62px,8vh);gap:7px}
+ .rxStage>footer{position:static;grid-row:2;max-width:93vw;text-align:center}
+ .rxStage>footer p{min-height:var(--tail);display:grid;place-content:center}
+ .rxStage.finder>header>small{visibility:hidden}
+ .rxStage>footer p{align-self:center;margin:auto;background:#040c19be;padding:5px 9px;border-radius:3px;font-size:11px}
+ .rxSignal{justify-content:center;gap:5px 14px;font-size:10px}
+ .rxView button{min-height:32px;font-size:11px}
+ .rxStage>header>small{font-size:10px}
+ .rxDeck .rxRow{min-height:38px;padding:3px 7px;gap:2px}
+ .rxDeck .rxChannels{gap:3px}
+ .rxOrder>div button{min-height:26px;font-size:11px}
+ .rxLegend{padding-top:0;border:0}
+ .rxScore{gap:8px}
+ .rxDeck:has(.rxRow:nth-child(4)) .rxRow{min-height:33px}
+ .rxDeck:has(.rxRow:nth-child(4)) .rxBandChart{height:5px}
+ .rxDeck:has(.rxRow:nth-child(4)) .rxStation>b{font-size:11px}
+ .rxFrame{margin-top:-3px}
+ .rxEnd h3{font-size:15px}
+ .rxOptic .rxReading{display:none}
+ .kiteSlate{gap:7px}
+ .kiteSlate .kPartner,.kiteSlate .kRx{font-size:11px;gap:4px;min-height:32px;padding-inline:7px}
+}
+@media(max-width:419px){.kiteSlate .kPartner svg:last-child,.kiteSlate .kRx svg{display:none}}
+@media(max-width:369px){.kiteSlate .kPartner svg{display:none}.rxLegend b{font-size:11px}.rxOrder>b{font-size:14px}}
+@media(max-height:769px) and (max-aspect-ratio:1/1){
+ .rxStage{--gap:4px;padding-bottom:max(7px,env(safe-area-inset-bottom));row-gap:4px}
+ .rxDeck{padding:8px 10px;bottom:max(7px,env(safe-area-inset-bottom))}
+ .rxStage>header>small,.rxSignal{display:none}
+ .rxOrder>div button{min-height:23px}
+ .rxDeck .rxRow{min-height:32px;padding:3px 5px}
+ .rxDeck:has(.rxRow:nth-child(4)) .rxRow{min-height:29px}
+ .rxDeck .rxBandChart{height:5px;margin:0}
+ .rxDeck .rxCoding button{min-height:30px}
+ .rxDeck .rxFrame{margin:0}
+}
+@media(max-height:629px) and (max-aspect-ratio:1/1){
+ .rxStage{--tail:23px}
+ .rxStage>footer p{padding:3px 6px}
+ .rxDeck{gap:3px}
+ .rxDeck .rxRow{min-height:27px!important;padding:2px 3px}
+ .rxStation>b,.rxTally{font-size:11px}
+ .rxLegend{font-size:10px}
+ .rxScore>b{font-size:15px}
+ .rxCoding button,.rxEnd button,.rxPlay button{min-height:29px}
+ .rxFrame,.rxBar{display:none}
+}
+@media(min-aspect-ratio:1001/1000) and (max-height:520px){
+ .rxStage{--deck:min(44vw,348px);--gap:4px}
+ .rxDeck{padding:7px 9px;max-height:calc(100% - 63px);top:56px;bottom:7px;right:2vw}
+ .rxStage>header{top:56px}
+ .rxStage>header,.rxStage>footer{left:2.6vw;right:calc(var(--deck) + 4vw)}
+ .rxStage>header>small,.rxSignal,.rxFrame{display:none}
+ .rxStage>footer{bottom:9px}
+ .rxStage>footer p{font-size:10px}
+ .rxView{gap:4px}
+ .rxView button{min-height:29px;padding:0 6px;gap:3px;font-size:10px}
+ .rxView button svg{height:13px;width:13px}
+ .rxLegend{padding-top:0;border:0;font-size:10px;gap:6px}
+ .rxDeck .rxRow{padding:2px 5px;min-height:25px;gap:1px}
+ .rxStation{gap:5px}
+ .rxStation>b,.rxStation .rxTally,.rxStation small,.rxStation>span:not(.rxTally){font-size:10px}
+ .rxStation small{min-width:33px}
+ .rxBar,.rxBandChart{margin:0}
+ .rxBandChart{height:4px}
+ .rxDeck button,.rxDeck button small,.rxScore>span:last-child,.rxLegend b,.rxReadingRow{font-size:10px}
+ .rxOrder>b{font-size:14px}
+ .rxOrder>div button{padding:0 4px;min-width:23px;min-height:22px}
+ .rxScore{gap:4px}
+ .rxScore small{font-size:10px}
+ .rxScore>b{font-size:13px}
+ .rxScore>span:last-child{letter-spacing:0}
+ .rxDeck .stars{gap:3px;padding:2px}
+ .rxDeck .stars i{height:6px;width:6px}
+ .rxCoding button,.rxEnd button,.rxPlay button{min-height:27px;padding-inline:4px;gap:3px}
+ .rxEnd h3{font-size:12px}
+ .rxEnd p{font-size:10px}
+ .rxPlay button svg,.rxEnd button svg{width:12px;height:12px}
+ .rxPlay .rxRate,.rxPlay button.ib{min-width:26px;width:27px}
+ .rxOptic .rxReading{display:none}
+ .rxOptic b,.rxOptic small{font-size:8px}
+}
+@media(min-aspect-ratio:1001/1000) and (max-height:380px){
+ .rxDeck{--gap:3px;padding:4px 7px}
+ .rxDeck .rxChannels{gap:2px}
+ .rxDeck .rxRow{padding:2px 4px}
+ .rxStage>footer p{max-width:100%}
+ .rxReadingRow{line-height:1.15}
+ .rxLegend{line-height:1.25}
+ .rxBar,.rxDeck.ended .rxLegend{display:none}
+ .rxDeck.ended .rxRow{min-height:17px;padding:1px 4px}
+ .rxDeck.ended .rxBandChart{display:none}
+ .rxDeck .rxEnd{gap:3px}
+}
+
+.tResult .rxFromSurvey{display:inline-flex;gap:3px;color:#ffbd84;font:inherit;padding:0 5px;min-height:26px}
+.tResult .rxFromSurvey svg{width:14px}
+.rxTally em{font-size:10px;color:#ffc691}
+@media(max-width:390px),(max-height:520px){.rxStation{gap:5px}.rxTally{gap:3px}.rxTally em{font-size:9px}}
+
+.rxDeck .rxStation .rxTally{flex-shrink:0}
+.rxStation>span:not(.rxTally){min-width:0}
+.rxView button{flex-shrink:0}
+@media(max-width:410px) and (max-aspect-ratio:1/1){
+ .rxStage:lang(en){--tail:42px}
+ .rxView button{padding-inline:7px}
+ .rxStage .rxOrder>b{font-size:14px}
+}
+@media(max-width:365px){
+ .rxStage .rxOrder>b{font-size:12px}
+ .rxDeck .rxOrder button{min-width:25px}
+ .rxDeck .rxScore{gap:5px}
+ .rxDeck .rxScore small{font-size:11px}
+ .rxDeck .rxScore>span:last-child{font-size:10px}
+ .rxDeck .stars{padding:1px;gap:3px}
+ .rxDeck .stars i{width:7px;height:7px}
+}
+@media(max-height:350px) and (min-aspect-ratio:1001/1000){
+ .rxDeck .rxRow{min-height:23px}
+ .rxOrder>div button{min-height:20px}
+ .rxDeck .rxEnd p{line-height:1.15}
+ .rxScore>span:last-child,.rxLegend b{font-size:9px}
+ .rxStage .rxOrder>b{font-size:12px}
+}
+
+@media(max-height:629px) and (max-aspect-ratio:1/1),(max-height:380px){
+ .rxArrow.edge{border-left-width:9px;border-top-width:5px;border-bottom-width:5px}
+ .rxOptic b,.rxOptic small{font-size:8px}
+ .rxArrow:not(.edge){width:13px;height:13px}
+}
+
+/* Keep the edge arrow in its own band near the pole ticks. */
+.rxOptic:not(.locked) b{top:13.8%}
+.rxOptic:not(.locked) small{bottom:13.8%}
+@media(max-width:410px) and (max-aspect-ratio:1/1){
+ .rxStage:lang(en)>footer p{padding-block:3px;line-height:1.36}
+}

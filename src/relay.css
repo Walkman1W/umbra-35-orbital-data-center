@@ -1,0 +1,266 @@
+/* Tangent optical scheduling. The sky stays a live drag surface. */
+.tgStage{
+ --deck:clamp(350px,29.8vw,412px);--roof:clamp(69px,10.4vh,112px);--gap:12px;--inner:20px;
+ --cold:#92def6;--warm:#ffb77b;--txt:#b9cce0;--row:59px;--hit:38px;
+ position:absolute;inset:0;pointer-events:none;isolation:isolate;
+ font:500 13px/1.4 Space,"Microsoft YaHei UI","PingFang SC",sans-serif;
+ background:linear-gradient(270deg,#0208129e,transparent 50%),linear-gradient(0deg,#000711cc,transparent 24%)
+}
+.tgTools,.tgTip,.tgTelemetry{position:absolute;left:var(--pad);right:calc(var(--pad) + var(--deck) + 24px);text-shadow:0 1px 5px #010914}
+.tgTools{top:max(83px,11vh);display:flex;gap:7px;flex-wrap:wrap}
+.tgStage button{pointer-events:auto;font:inherit;font-size:13px;letter-spacing:0;color:#e0eaf5;border:1px solid var(--edge);border-radius:5px;min-height:var(--hit);gap:6px;padding:0 10px;white-space:nowrap;background:#a8d7ff09}
+.tgStage button svg{width:16px;height:16px;flex:none}
+.tgTools button{background:#050d1bd1;font-size:12px;font-weight:700}
+.tgTools .tgSub{color:var(--cold)}
+.tgStage button:hover:enabled,.tgStage .on,.tgStage .ask{border-color:#ffc38d99;color:#ffcd9c;background:#ffba7b1e}
+.tgStage .tgReplay{color:var(--warm)}
+.tgTelemetry{bottom:calc(55px + 5.7vh);display:grid;gap:4px;color:#d0dff0;font:500 13px/1.45 var(--mono)}
+.tgTelemetry h3{font:700 clamp(26px,2.5vw,46px)/1.2 Space,"Microsoft YaHei UI",sans-serif;letter-spacing:.01em;color:#fff}
+.tgTelemetry h3 small{color:var(--warm);font-size:15px}
+.tgTelemetry>span{font-size:11px;color:#adc2d8}
+.tgTip{bottom:max(24px,4.5vh);font-size:13px;color:#fff2de}
+.tgDeck{
+ position:absolute;right:var(--pad);top:calc(50% + var(--roof)*.42);transform:translateY(-50%);
+ pointer-events:auto;width:var(--deck);max-height:calc(100% - var(--roof) - 20px);overflow:auto;
+ background:linear-gradient(130deg,#101e30ef,#050e1ced);border:1px solid #c7dbef3d;border-radius:10px;
+ box-shadow:0 14px 64px #01061055,inset 0 1px #f5fbff0d;padding:var(--inner);
+ display:flex;flex-direction:column;gap:var(--gap);scrollbar-width:thin;scrollbar-color:#94b6ca44 transparent
+}
+.tgDeck>*{flex:none}
+.tgStrip,.tgScore,.tgSignals,.tgTimer{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.tgChapter{display:grid;gap:3px;min-width:0}
+.tgChapter>span{font:500 10px/1.5 var(--mono);color:var(--cold);letter-spacing:.05em}
+.tgChapter>b{font-size:21px;font-weight:700;line-height:1.12;letter-spacing:.02em}
+.tgModes{display:flex;gap:4px}
+.tgModes button{font:500 11px var(--mono);padding:0;min-height:31px;width:31px}
+.tgScore{font:500 12px/1.2 var(--mono);color:var(--txt)}
+.tgScore>b{font:700 25px/1 Space,sans-serif;color:white}
+.tgScore small{color:#c8d9ed;font:500 14px var(--mono)}
+.tgScore>span:last-child{margin-left:auto}
+.tgTicks,.tgTime{height:4px;border-radius:2px;background:#9ab5cf26;position:relative}
+.tgTicks{margin-top:-5px;margin-bottom:12px}
+.tgTicks>b,.tgTime>b{display:block;height:100%;background:var(--warm);border-radius:inherit;transition:width .15s}
+.tgTicks>i{width:2px;position:absolute;top:-2px;bottom:-2px;background:#c5d6e9cc;transform:translateX(-50%)}
+.tgTicks small{position:absolute;left:50%;top:100%;font:500 10px var(--mono);transform:translateX(-50%);color:#c9d7e7}
+.tgSignals{font-size:12px;color:#bbcfe5;padding:9px 0;border-block:1px solid var(--edge)}
+.tgSignals b{font:500 13px var(--mono);color:var(--warm)}
+.tgSignals span+span b{color:var(--cold)}
+.tgDeck{--cols:1fr 1.38fr .82fr;--innerGap:6px;--spare:48px;--ip:11px}
+.tgHead{display:grid;grid-template-columns:var(--cols) calc(var(--spare) + var(--innerGap));padding-left:calc(var(--ip) + 1px);color:#a1b7d0;font-size:11px;margin-bottom:calc(4px - var(--gap))}
+.tgHead>span:nth-child(3){text-align:right;padding-right:var(--ip)}
+.tgHead>span:last-child{justify-self:center}
+.final .tgHead{grid-template-columns:var(--cols)}
+.final .tgHead>span:last-child{justify-self:end}
+.tgList{display:grid;gap:var(--innerGap)}
+.tgChoice{display:flex;gap:var(--innerGap)}
+.tgChoice button{border-radius:5px;min-height:var(--row);color:#e2edf9}
+.tgChoice button:disabled{opacity:1}
+.tgChoice .tgTx{display:grid;flex:1 1 0;grid-template-columns:var(--cols);padding:6px var(--ip) 8px;row-gap:5px;column-gap:0;text-align:left;font:500 13px/1.28 var(--mono);min-width:0}
+.tgCall{color:#f5faff;font-size:14px;letter-spacing:.02em}
+.tgCall small,.tgCount small,.tgAdd small,.tgCount em{font:500 10px var(--mono);color:#9fb6d0}
+.tgCall small{display:inline-block;font-size:10px;color:#a4bad4;margin-right:3px}
+.tgCount em{margin-left:7px;color:#ffbf92}
+.tgCount.met em{color:var(--teal)}
+.tgAdd{justify-self:end;display:flex;align-items:center;gap:6px;font-size:16px;letter-spacing:-.02em;color:#ffbc80}
+.tgAdd small{font-size:10px;letter-spacing:0}
+.tgAdd.mute{font-size:11px;color:var(--txt)}
+.tgSlots{display:flex;gap:4px;grid-column:1/-1;align-self:center}
+.tgSlots>i{position:relative;flex:1;height:5px;border-radius:1px;background:#a0bed01f}
+.tgSlots u{position:absolute;top:0;height:100%;border-radius:1px;background:#66849d}
+.tgSlots .was{opacity:.3}
+.tgSlots .sent{opacity:1}
+.tgSlots .sent u{background:var(--teal)}
+.tgSlots .limb{background:linear-gradient(110deg,transparent 40%,#fe988eaa 41% 59%,transparent 60%),#fe988e24}
+.tgSlots .here{outline:1px solid var(--warm);outline-offset:1px}
+.tgSlots .here u{background:var(--warm)}
+.tgChoice .tgPre{padding:0;flex:0 0 var(--spare);font-size:17px;color:#91a8c3}
+.tgPre svg{width:19px!important;height:19px!important}
+.chosen .tgPre,.chosen .tgCall{color:var(--warm)}
+.chosen .tgTx,.tgDrives .tgBoost[aria-pressed=true]{background:#ffb37017;border-color:#ffb370ae;color:#ffe2c6}
+.staged .tgPre,.staged .tgSlots .here u{color:var(--cold);background:#70d6ff1a;border-color:#89dcff9e}
+.staged .tgSlots .here u{background:var(--cold)}
+.tgChoice.below .tgTx{border-color:#ff9d8d82}
+.tgDecision,.tgEnd{display:grid;gap:var(--gap)}
+.tgDrives,.tgEnd>div{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tgTimer{font-size:12px;color:#d6e7f8}
+.tgTimer strong{font:inherit}
+.tgTimer b{font:500 12px var(--mono);color:#ffd19d}
+.tgTime{height:5px;margin-top:calc(5px - var(--gap));overflow:hidden}
+.tgTime i{position:absolute;top:0;height:100%;background:#66dcf455}
+.tgTime b{position:relative;transition:none}
+.tgCommit{display:grid;grid-template-columns:1fr 50px var(--hit) var(--hit);gap:7px}
+.tgCommit button.ib{width:auto;padding:0}
+.tgCommit .tgJump{grid-column:3/-1}
+.tgCommit .tgSpeed{font-family:var(--mono)}
+.tgStage .prime{font-weight:700;background:linear-gradient(115deg,#ffce94,#ffac69);border-color:#ffce9a;color:#1e120a}
+.tgStage .prime:hover:enabled{background:#ffdaaf;color:#161008}
+.tgEnd p{color:#d8e7f9;line-height:1.5}
+.tgEnd>div{grid-template-columns:.86fr 1.25fr}
+@media(max-height:845px),(max-width:1210px){
+ .tgStage{--gap:9px;--inner:16px;--row:53px;--hit:36px}
+ .tgChapter>b{font-size:19px}
+ .tgSignals{padding:7px 0}
+ .tgDeck{--ip:9px;--spare:44px}
+ .tgChoice .tgTx{padding-block:5px 6px}
+ .tgTelemetry{bottom:calc(55px + 4.3vh)}
+}
+@media(max-height:734px),(max-width:1000px){
+ .tgStage{--deck:337px;--gap:7px;--inner:13px;--row:46px;--hit:33px}
+ .tgDeck{--ip:8px;--spare:42px;--innerGap:5px}
+ .tgSignals{padding:5px 0}
+ .tgChapter>b{font-size:17px}
+ .tgScore>b{font-size:22px}
+ .tgCall{font-size:13px}
+ .tgChoice .tgTx{row-gap:3px}
+ .tgStage button{font-size:12px;padding-inline:7px}
+ .tgStage .tgModes button{font-size:11px}
+}
+@media(max-aspect-ratio:1/1),(max-width:779px) and (min-height:551px){
+ .tgStage{--deck:min(490px,100vw - 2*var(--pad));--foot:max(13px,env(safe-area-inset-bottom));--inner:14px;--row:46px;--hit:36px;--gap:8px;
+ background:linear-gradient(0deg,#010814dc,transparent 62%);display:flex;flex-direction:column;justify-content:end;align-items:center;gap:12px;padding-bottom:var(--foot)}
+ .tgTools{width:auto;right:var(--pad);top:64px;gap:5px}
+ .tgTools button{min-height:32px;font-size:11px;padding-inline:8px}
+ .tgDeck{position:relative;right:auto;top:auto;transform:none;max-height:calc(100% - 200px);padding:var(--inner)}
+ .tgDeck .tgTx{padding-block:4px}
+ .tgTelemetry{position:relative;left:auto;right:auto;bottom:auto;width:var(--deck);display:flex;align-items:center;justify-content:space-between;gap:7px;font-size:11px}
+ .tgTelemetry>h3{font-size:20px}
+ .tgTelemetry h3 small{font-size:11px}
+ .tgTelemetry>span,.tgTip{display:none}
+ .tgTimer{font-size:11px}
+ .tgSignals{padding-block:4px}
+ .tgEnd p{font-size:12px}
+}
+@media(max-height:790px) and (max-aspect-ratio:1/1),(max-height:650px),(max-width:366px){
+ .tgStage{--inner:10px;--row:40px;--hit:32px;--gap:6px}
+ .tgDeck{--ip:7px;--spare:39px;--innerGap:4px}
+ .tgChapter{gap:2px}
+ .tgChapter>b{font-size:16px}
+ .tgChapter span{font-size:9px}
+ .tgStage button{font-size:12px;padding-inline:6px;gap:4px}
+ .tgModes button{min-height:27px;width:27px}
+ .tgScore>b{font-size:19px}
+ .tgScore small{font-size:12px}
+ .tgScore>span:last-child{font-size:11px}
+ .tgTicks{margin-top:-2px;height:3px;margin-bottom:10px}
+ .tgTicks small,.tgHead{font-size:10px}
+ .tgSignals{padding-block:4px;font-size:11px}
+ .tgSignals b{font-size:12px}
+ .tgChoice .tgTx{padding-block:3px;row-gap:2px;font-size:12px}
+ .tgAdd{font-size:14px;gap:4px}
+ .tgCall{font-size:12px}
+ .tgCall small{margin-right:0}
+ .tgCount em{margin-left:5px}
+ .tgTimer,.tgTimer b{font-size:11px}
+ .tgSlots>i{height:4px}
+ .tgTools button{font-size:11px}
+ .tgTools{gap:4px}
+ .tgEnd p{font-size:11px}
+}
+@media(max-height:713px) and (max-aspect-ratio:1/1),(max-height:612px) and (max-width:779px) and (min-height:551px){
+ .tgStage{--row:37px;--hit:30px;--gap:5px;--foot:max(8px,env(safe-area-inset-bottom));gap:6px}
+ .tgDeck{max-height:calc(100% - 155px)}
+ .tgTools{top:58px}
+ .tgTools button{min-height:27px}
+ .tgTelemetry h3{font-size:16px}
+ .tgSignals{padding-block:2px}
+ .tgTimer{line-height:1.1}
+}
+@media(max-width:366px),(max-height:550px) and (max-width:690px){
+ .tgStage{--inner:8px;--deck:calc(100vw - 20px)}
+ .tgDeck{--ip:6px;--spare:34px}
+ .tgStage .tgModes{gap:2px}
+ .tgStage .tgModes button{font-size:10px;width:25px;min-height:25px}
+ .tgStage .tgCommit{grid-template-columns:1fr 40px var(--hit) var(--hit);gap:5px}
+ .tgStage .tgSignals,.tgStage .tgSignals b,.tgStage .tgEnd p{font-size:10px}
+ .tgStage .tgAdd small,.tgStage .tgCount em,.tgStage .tgCount small{font-size:9px}
+ .tgStage .tgCall small,.tgStage .tgTools button svg{display:none}
+ .tgStage .tgTools button{font-size:10px;padding-inline:6px}
+}
+@media(max-height:550px) and (min-aspect-ratio:1001/1000){
+ .tgStage{--deck:clamp(256px,44vw,352px);--row:32px;--hit:28px;--inner:9px;--gap:4px;--roof:44px}
+ .tgDeck{--spare:33px;--ip:6px;--innerGap:3px;max-height:calc(100% - 53px);border-radius:7px;top:calc(50% + 20px);right:2vw}
+ .tgTools{top:48px;right:calc(var(--deck) + 4vw)}
+ .tgTools button{font-size:10px}
+ .tgStage button svg{width:13px;height:13px}
+ .tgPre svg{width:15px!important;height:15px!important}
+ .tgTip,.tgTelemetry{right:calc(var(--deck) + 4vw);font-size:10px}
+ .tgTip{bottom:11px}
+ .tgTelemetry{bottom:47px;gap:0}
+ .tgTelemetry>h3{font-size:18px}
+ .tgTelemetry>h3 small{font-size:11px}
+ .tgTelemetry>span{font-size:9px}
+ .tgChapter>span{letter-spacing:0;line-height:1.2}
+ .tgChapter>b{font-size:14px}
+ .tgStage .tgScore{font-size:10px}
+ .tgScore>b{font-size:17px}
+ .tgScore small{font-size:11px}
+ .tgScore .stars{gap:5px}
+ .tgScore .stars i{width:7px;height:7px}
+ .tgSignals{padding-block:2px}
+ .tgHead{line-height:1.2}
+ .tgChoice .tgTx{padding-block:3px 5px;line-height:1}
+ .tgTimer,.tgTimer b{font-size:10px}
+ .tgStage .tgEnd,.tgStage .tgDecision{gap:4px}
+ .tgStage .tgDrives button,.tgStage .tgEnd button,.tgStage .tgCommit button{font-size:11px;padding-inline:3px}
+ .tgTicks{margin-top:0}
+ .tgTime{margin-top:-2px;height:4px}
+}
+@media(max-height:406px) and (orientation:landscape),(max-height:611px) and (orientation:portrait){
+ .tgStage{--row:30px;--hit:27px;--gap:3px}
+ .tgStage .tgDeck{--inner:7px;padding-block:6px;--innerGap:3px}
+ .tgStrip .tgChapter>span{display:none}
+ .tgSignals{border:0;padding-block:1px;font-size:10px}
+ .tgStage .tgHead{font-size:9px;line-height:1.15;margin-bottom:0}
+ .tgStage .tgTimer,.tgStage .tgTimer b{line-height:1}
+ .tgStage .tgChoice .tgTx{padding-block:2px 4px;row-gap:2px}
+ .tgStage .tgSignals b{font-size:11px}
+ .tgStage .tgEnd p{line-height:1.25}
+ .tgScore+.tgTicks{margin-bottom:9px}
+ .tgTicks small{font-size:8px}
+}
+@media(max-height:365px) and (orientation:landscape){
+ .tgStage{--row:27px;--hit:25px}
+ .tgStage .tgDeck{--gap:2px;--innerGap:2px;padding-block:4px;top:auto;bottom:4px;transform:none;max-height:calc(100% - 48px)}
+ .tgStage .tgChoice .tgTx{padding-block:2px 3px}
+ .tgStage .tgTicks,.tgStage .tgHead,.tgStage .tgTime,.tgTelemetry>span{display:none}
+ .tgStrip .tgChapter>b{font-size:13px}
+ .tgStage .tgModes button{min-height:22px}
+ .tgStage .tgEnd,.tgStage .tgDecision{gap:3px}
+ .tgStage .tgSignals b,.tgStage .tgSignals,.tgStage .tgTimer,.tgStage .tgTimer b{font-size:10px}
+}
+
+/* Stored upstream work and in-progress commands for TANGENT and ECHO. */
+.mfLog{display:grid;gap:13px;line-height:1.6;font-size:13px}
+.mfLog>small{font:500 11px var(--mono);letter-spacing:.12em;color:var(--teal)}
+.mfLog>p{color:#cfdeed}
+.mfLog>p:last-child{color:var(--muted);font-size:12px}
+.mfLog>div{display:grid;gap:7px}
+.mfLog button{border-radius:6px;border:1px solid var(--edge);background:#9fc3de07}
+.mfLog button:hover:enabled,.mfLog button.here{border-color:#ffc28485;color:#ffcd9a;background:#ffb46a13}
+.mfLog .here{opacity:1}
+.mfChoice{display:grid;grid-template-columns:20px 1fr min-content;text-align:left;padding:12px 13px;gap:10px}
+.mfChoice i{font:500 11px var(--mono);color:var(--muted)}
+.mfChoice span{display:grid;gap:5px}
+.mfChoice small{font:500 11px var(--mono);color:#b0c7df}
+.mfChoice strong{font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.mfChoice svg{height:14px;width:14px}
+.mfLog .mfReplay{min-height:41px;color:var(--teal)}
+.rxView .rxFiles{color:#92def6}
+.rxView{flex-wrap:wrap}
+@media(max-width:414px){
+ dialog[data-type=manifests] .dialogBody{padding:14px}
+ .mfLog{font-size:12px}
+ .mfChoice{padding:9px;gap:6px;grid-template-columns:16px 1fr min-content}
+ .mfChoice small,.mfChoice i{font-size:10px}
+ .mfChoice strong{font-size:11px;gap:0}
+ .rxView button{min-width:26px;padding-inline:6px;gap:4px}
+ .rxView .rxFiles svg,.rxView .rxBest svg{display:none}
+}
+@media(max-width:364px),(max-height:435px) and (max-width:660px){
+ .rxView button:not(.ib) svg{display:none}
+ .rxView{gap:4px}
+}
+
+.tgSlots s{position:absolute;top:0;height:100%;background:#eb9681bd}
+.tgTicks>u{position:absolute;top:0;bottom:0;right:0;background:repeating-linear-gradient(120deg,#edf3f61c 0 2px,#0003 2px 4px)}
+.tgStage .tgAdd small:empty{display:none}

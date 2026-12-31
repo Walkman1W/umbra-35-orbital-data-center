@@ -1,0 +1,288 @@
+/* Far Shore. Keep the real-time viewport clear of the flight console.
+   The gantry and seed cameras share the side/bottom gate in gantry-shot.js. */
+.fsEntry{color:#ffd2a8}
+body[data-view=farshore] #nav{inset:0;height:0;overflow:visible;pointer-events:none;display:block;z-index:4}
+.fsNav,.fsGate,.fsDim,.fsAsk{
+ --fl:#ffbc82;--ice:#92f3df;--rule:#bbe1ff27;--grey:#a9bfce;
+ --flPad:max(env(safe-area-inset-left),clamp(18px,2.65vw,66px));
+ --flTop:max(env(safe-area-inset-top),clamp(16px,3.25vh,52px));
+ color:#f2f6fa;letter-spacing:.005em;font-size:14px
+}
+.fsNav{position:fixed;top:var(--flTop);left:var(--flPad);right:max(env(safe-area-inset-right),var(--flPad));display:flex;align-items:center;justify-content:space-between;gap:14px}
+.fsNav>div,.fsCap{display:flex;align-items:center;gap:8px;min-width:0;pointer-events:auto;white-space:nowrap}
+.fsNav>div{filter:drop-shadow(0 1px 5px #020509)}
+#nav .fsNav button,#nav button.fsRestore{background:#08101bbc;border:1px solid #a1c9e027;border-radius:4px;min-height:38px;height:38px;min-width:38px;gap:6px;padding:0 9px;display:inline-flex;color:#ddebf7;font:13px var(--mono)}
+#nav .fsNav .ib{width:38px}
+#nav .fsNav button:hover,#nav button.fsRestore:hover{border-color:var(--orange);color:#fff}
+#nav .fsNav .fsBread{gap:12px;background:transparent;border:none}
+.fsNav b{font:600 15px Space,"Microsoft YaHei UI",sans-serif}
+.fsNav small{font:13px var(--mono);color:var(--fl);letter-spacing:.13em}
+#nav button.fsRestore{position:fixed;top:16px;right:20px;opacity:.46;pointer-events:auto}
+.fsSteps{display:flex;align-items:center;gap:4px;padding-left:7px}
+.fsSteps>i{width:clamp(5px,1vw,18px);height:3px;background:#bdcdda46}
+.fsSteps>i.now{background:var(--fl);height:6px}
+.fsSteps>i.past{background:var(--ice)}
+.fsGate{position:fixed;inset:0;z-index:2;pointer-events:none}
+.fsCap{position:absolute;left:var(--flPad);bottom:var(--flTop);gap:12px;font:12px var(--mono);color:#cad9e6;letter-spacing:.144em;text-shadow:0 2px 7px #010612,0 0 17px #000;pointer-events:none}
+.fsCap i{display:inline-block;height:1px;width:62px;background:#dcedfff0;opacity:.5}
+.fsCap .ico{color:var(--fl)}
+.fsBoard,.fsAsk{
+ --size:clamp(342px,28.4vw,390px);--body:clamp(14px,1.4vw,22px);
+ --y:clamp(10px,1.65vh,19px);--g:clamp(9px,1.46vh,16px);
+ --target:clamp(35px,5.2vh,46px);
+ display:flex;flex-direction:column;gap:var(--g);pointer-events:auto;
+ width:var(--size);padding:var(--y) var(--body);
+ background:linear-gradient(151deg,#121f2bf2 0,#07111cf5 50%,#07101af9);
+ border:1px solid var(--rule);border-radius:6px;
+ box-shadow:0 12px 55px #0409144c,inset 0 1px 0 #9dd6ed12;
+ scrollbar-color:#7195ae83 transparent;scrollbar-width:thin;
+ overflow:hidden auto;overscroll-behavior:contain;touch-action:pan-y
+}
+.fsBoard{position:absolute;right:max(env(safe-area-inset-right),var(--flPad));top:calc(50% + 23px);transform:translateY(-50%);max-height:calc(100dvh - 104px)}
+.fsBoard>*,.fsAsk>*{flex-shrink:0}
+.fsBoard h2,.fsAsk h2{font-size:clamp(22px,1.95vw,30px);line-height:1.23;letter-spacing:.045em;font-weight:500;margin:0}
+.fsBoard h2{padding-top:0}
+.fsTitle h2{font-size:clamp(29px,2.5vw,43px);font-weight:500;margin:.2em 0 0;letter-spacing:.07em}
+.fsTitle small,.fsTag,.fsLine{display:flex;align-items:center;color:var(--grey);font:12px/1.4 var(--mono);gap:10px}
+.fsTitle small{font-size:12px;letter-spacing:.18em;color:var(--fl)}
+.fsTag b{color:var(--fl);font-weight:500}
+.fsTag{gap:12px;padding-top:3px}
+.fsTag em,.fsLine b{margin-left:auto;color:#e6f4fb;font-style:normal;font-weight:500}
+.fsTag em{color:var(--ice)}
+.fsBoard .ico,.fsNav .ico,.fsAsk .ico{width:17px;height:17px;flex-shrink:0}
+.fsBoard .warn,.fsGate .warn strong{color:#ffa77e}
+.fsBoard .good,.fsGate .good strong{color:var(--ice)}
+.fsGate button,.fsAsk button{
+ min-height:var(--target);min-width:0;display:inline-flex;align-items:center;
+ border-radius:3px;line-height:1.28;letter-spacing:.02em;font-size:13px;gap:6px;
+ color:#e2edf6;background:#92b9db0d;border:1px solid var(--rule);
+ padding:4px 9px;white-space:nowrap
+}
+.fsGate button:hover:not(:disabled),.fsAsk button:hover{background:#84cafe18;border-color:#c4e1f85c;color:white}
+.fsGate button.sel,.fsGate button.sel:not(:disabled):hover{border-color:#84efdc81;background:#65d3bd1c;color:var(--ice)}
+.fsGate button.hint:not(:disabled){color:var(--fl);border-color:var(--fl)}
+.fsGate button:disabled{opacity:.48}
+.fsGate button.ib{width:var(--target)}
+.fsPrompt{font-size:13px;line-height:1.6;color:#c9d6df;text-wrap:pretty}
+.fsMission{padding-left:11px;border-left:2px solid #e4a36e94;color:#acbfcc}
+.fsStack,.fsBar,.fsParts,.fsBays,.fsBlocks,.fsPath,.fsProgress{display:flex;align-items:stretch;justify-content:space-between;gap:5px}
+.fsStack button,.fsParts button,.fsBays button,.fsBlocks button{flex:1;padding-left:2px;padding-right:2px;gap:3px}
+.fsBar{gap:7px;align-items:center}
+.fsBar button.fsPrimary,.fsBar button.fsPrimary:not(:disabled):hover{
+ color:#181511;background:linear-gradient(106deg,#f9a761,#ffd4a6);font-size:14px;flex:1;
+ border-color:#ffcd953d;justify-content:center;font-weight:650;box-shadow:0 1px 14px #ffa4680a
+}
+.fsBar button.fsPrimary:not(:disabled):hover{background:#ffdaaa}
+.fsBar button.fsPrimary:disabled{opacity:.44}
+.fsBar button.fsAux{color:#ffd0a4}
+.fsList{display:grid;gap:6px;padding-block:2px}
+.fsList>button{
+ min-height:calc(var(--target) + 18px);justify-content:flex-start;text-align:left;gap:12px;
+ background:#b2d8f509;padding:10px 13px;color:#eff4fc
+}
+.fsList>button>b{font:18px var(--mono);letter-spacing:.02em;color:#a6bdcb}
+.fsList button.sel>b{color:var(--ice)}
+.fsList>button>span{font-size:15px;display:flex;flex-direction:column;gap:3px;flex:1;letter-spacing:.045em}
+.fsList>button>span small{font:11px var(--mono);letter-spacing:.03em;color:var(--grey)}
+.fsList>button>em{font:12px var(--mono);font-style:normal;color:var(--fl);display:flex;align-items:center;gap:5px}
+.fsList .stars{flex:0 0 auto;flex-direction:row}
+.fsList>button>.ico:last-child{color:#acc0cd}
+.fsKits>button .ico{width:16px;height:16px;color:var(--fl)}
+.fsKits>button>em .ico{width:14px;height:14px;color:#b4c6d3;margin-left:5px}
+.fsKits>button>em{color:#dbeafa}
+.fsRead{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;padding:9px 0;border-block:1px solid var(--rule)}
+.fsRead>span,.fsAxes span{display:flex;flex-direction:column;gap:4px;font:12px var(--mono);color:var(--grey)}
+.fsRead strong,.fsAxes strong{font:clamp(17px,1.27vw,24px)/1.24 var(--mono);color:var(--ink);white-space:nowrap}
+.fsRead strong small{font-size:11px;color:var(--grey)}
+.fsMeter{position:relative;display:block;height:5px;background:#829bb43a;overflow:hidden}
+.fsMeter>i{background:var(--ice);display:block;height:100%}
+.fsMeter.bad>i{background:var(--fl)}
+.fsScale{display:flex;justify-content:space-between;font:12px var(--mono);color:#b6cedc;width:52%;margin:auto}
+.fsScale em{font-style:normal}
+.fsScale b{color:var(--ice)}
+.fsSpeed{position:relative;height:8px;background:linear-gradient(to right,#8091a352 30%,#83f1d7c0 30% 70%,#8091a352 70%)}
+.fsSpeed i{position:absolute;top:-5px;width:3px;height:18px;background:#ffd2a8;box-shadow:0 0 5px #9d5424;transform:translateX(-50%)}
+.fsAxes{display:grid;gap:5px}
+.fsAxes>div{display:grid;grid-template-columns:1fr 1.65fr 1fr;gap:7px;align-items:stretch}
+.fsAxes>div span{align-items:center;gap:0;justify-content:center}
+.fsAxes button{font:14px var(--mono)}
+.fsBays{gap:3px}
+.fsBays button,.fsParts button,.fsBlocks button{flex-direction:column;min-height:61px;padding-block:6px}
+.fsBays button b,.fsBays button small{font:13px var(--mono)}
+.fsBays button small{font-size:10px;color:var(--grey)}
+.fsBays button>i{display:flex;gap:3px}
+.fsBays button>i i{height:5px;width:5px;background:#8eb8cb36;border-radius:1px}
+.fsBays button>i i.fixed{background:#88a7bb}
+.fsBays button>i i.added{background:#ffb877}
+.fsParts button span,.fsParts button b{display:flex;align-items:center;justify-content:center;gap:6px;font-weight:500}
+.fsParts button b{font-size:13px}
+.fsParts button span{font:13px var(--mono);color:var(--fl)}
+.fsParts button span .ico{width:15px}
+.fsParts button:disabled{opacity:.72}
+.fsBlocks{gap:4px}
+.fsBlocks button{font:12px var(--mono);min-height:85px;gap:5px;color:#ffc490}
+.fsBlocks button.night{color:#abd9ff}
+.fsBlocks button small{font-size:10px;color:#b6c8d5}
+.fsBlocks button.sel{border-color:#b6efec}
+.fsBlocks button.err{border-bottom-color:#ffa277}
+.fsBlocks button.err strong{color:#ff9f77}
+.fsBlocks button:disabled{opacity:.64}
+.fsBlocks button.sel:disabled{opacity:1}
+.fsBlocks button strong{font-size:15px;font-weight:500;color:var(--ink)}
+.fsBlocks button i{width:80%;height:4px;background:linear-gradient(90deg,currentColor var(--l),#869daf34 var(--l))}
+.fs-orbit .fsStack button{font:12px var(--mono)}
+.fsPath,.fsProgress,.fsAward{align-items:center;font:13px var(--mono);color:var(--grey)}
+.fsProgress .fsMeter{flex:1}
+.fsPath{justify-content:flex-start;color:var(--ice);font-size:19px;gap:10px}
+.fsPath .ico{width:14px;color:var(--grey)}
+.fs-link .fsStack button{font:12px var(--mono);white-space:normal}
+.fsNode:disabled{opacity:.52}
+.fsNode.built:disabled,.fsNode.target:disabled{opacity:1}
+.fsNode.sel{border-color:var(--fl,#ffbd82);box-shadow:0 0 0 4px #ffb4684d}
+.fsAward .stars{margin:0}
+.fsDim{pointer-events:auto;position:fixed;inset:0;display:grid;place-items:center;z-index:10;background:#010711b6}
+.fsAsk{max-width:min(95vw,410px);width:100%}
+.fsAsk h2{font-size:21px}
+.fsAsk .fsBar{justify-content:flex-end}
+.fsAsk .fsBar .fsPrimary{max-width:50%}
+@media(min-width:1800px) and (min-height:980px){
+ .fsBoard{--size:424px}
+ .fsPrompt,.fsList>button,.fsGate button{font-size:15px}
+ .fsRead>span{font-size:14px}
+}
+@media(max-width:1000px){
+ .fsNav,.fsGate{--flPad:max(15px,2vw);--flTop:max(env(safe-area-inset-top),16px)}
+ .fsSteps{display:none}
+ .fsBoard{--y:15px;--body:15px}
+}
+@media(max-height:780px){
+ .fsBoard{--g:9px;--target:37px;--y:13px}
+ .fsList>button{padding-block:8px}
+ .fsTitle h2{font-size:30px}
+ .fsTag{padding-top:0}
+ .fsRead{padding-block:7px}
+}
+@media(max-height:650px),(max-width:650px){
+ .fsBoard{--g:7px;--target:34px;--y:11px}
+ .fsList{gap:4px}
+ .fsList>button{padding-block:6px;min-height:42px}
+ .fsNav>div{gap:5px}
+ #nav .fsNav button{min-width:32px;min-height:33px;height:33px;font-size:12px;padding:0 6px}
+ #nav .fsNav .ib{width:32px}
+ .fsCap{font-size:10px}
+ .fsTag,.fsMission,.fsPrompt{font-size:12px;line-height:1.4}
+ .fsRead{padding-block:6px}
+ .fsBoard h2{font-size:21px}
+}
+@media(max-width:873px),(max-aspect-ratio:983/1000){
+ .fsBoard{top:auto;bottom:max(env(safe-area-inset-bottom),10px);right:50%;transform:translateX(50%);width:min(95vw,500px);max-height:60dvh;--g:8px;--y:12px;--body:14px}
+ .fsCap{display:none}
+ .fsNav{left:max(2.75vw,env(safe-area-inset-left));right:max(2.75vw,env(safe-area-inset-right));top:max(12px,env(safe-area-inset-top))}
+ .fsTitle{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-direction:row-reverse}
+ .fsTitle small{font-size:10px}
+ .fsTitle h2{margin:0;font-size:23px}
+ .fsBoard .fsTag{float:right;justify-content:flex-end;font-size:11px}
+ .fsBoard:not(.fs-arrival,.fs-index) h2{margin-top:-26px;font-size:18px;line-height:22px;align-self:flex-start}
+ .fsTag>b{display:none}
+ .fsTag em{margin-left:0}
+ .fsTag{font-size:11px;color:transparent}
+ .fsTag b{margin-left:auto}
+ .fsList>button>span:not(.stars){flex-direction:row;align-items:baseline;gap:10px;font-size:14px}
+ .fsKits>button>span small{display:none}
+ .fsTag,.fsLine{min-height:18px}
+ .fsBlocks button{min-height:65px;gap:3px}
+ .fsRead strong,.fsAxes strong{font-size:17px}
+ .fsParts button,.fsBays button{min-height:54px;padding-block:5px}
+ .fsMission{padding-left:7px}
+ .fsProgress{font-size:12px}
+}
+@media(max-width:580px){
+ .fsBoard{--body:11px;--g:7px;--y:10px;--target:35px}
+ #nav .fsNav .fsView span,.fsBread small{display:none}
+ .fsNav small{font-size:11px}
+ .fsNav b{font-size:14px}
+ #nav .fsNav .fsBread{padding:0 3px}
+ .fsList>button{padding:5px 8px;gap:9px}
+ .fsList>button>span:not(.stars){gap:7px}
+ .fsPrompt{font-size:12px}
+ .fsRead>span{font-size:11px}
+ .fsBlocks button{font-size:11px}
+ .fs-index .fsPrompt:first-of-type{display:none}
+ .fs-index>.fsTitle+.fsPrompt{display:none}
+}
+@media(max-width:430px){
+ #nav .fsNav .fsAudio{display:none}
+ .fsList>button>span small{font-size:10px;letter-spacing:0}
+ .fsList>button>em{font-size:11px}
+ .fsTitle small{letter-spacing:.06em}
+}
+@media(max-width:375px),(max-height:647px){
+ .fsBoard{--g:6px;--body:10px;--y:8px;--target:32px}
+ .fsGate button{font-size:12px}
+ .fsTag,.fsBoard .fsTag,.fsTitle small{font-size:10px}
+ .fsBar button.fsPrimary{font-size:13px}
+ .fsList>button>span{letter-spacing:.02em;font-size:13px}
+ .fsList>button>span small{font-size:10px}
+ .fsList>button>.stars{gap:2px}
+ .fsBoard h2,.fsTitle h2{font-size:19px}
+ .fsRead strong,.fsAxes strong{font-size:15px}
+ .fsParts button b{font-size:12px}
+ .fsParts button .ico{width:14px}
+ .fsRead>span{gap:1px}
+ .fsBoard .fsStack button{font-size:11px}
+ .fsRead{padding-block:4px}
+ .fsBays button,.fsParts button{min-height:48px;gap:2px;padding-block:3px}
+ .fsBlocks button{min-height:57px;padding:4px 2px;gap:2px}
+ .fsBlocks button strong{font-size:13px}
+ .fsPrompt{font-size:11.5px}
+ .fsBoard:not(.fs-arrival,.fs-index) h2{font-size:17px}
+ .fsPath{font-size:16px}
+}
+@media(max-width:364px){
+ #nav .fsNav .fsView span,.fsNav .fsBread b{font-size:12px}
+ .fsNav{gap:3px}
+ .fsNav div{gap:3px}
+ .fsList>button>span small{display:none}
+ .fsTag em{font-size:10px}
+ .fsGate .fsBar button{padding-inline:6px}
+ .fsGate .fsTag{max-width:100%}
+ .fsGate .fsTag em{white-space:nowrap}
+ .fsGate .fsRead strong small{font-size:10px}
+ .fsBoard{--g:5px}
+}
+@media(max-height:532px) and (min-aspect-ratio:1.24){
+ .fsBoard{top:calc(50% + 20px);bottom:auto;right:max(8px,env(safe-area-inset-right));transform:translateY(-50%);width:min(50.5vw,315px);max-height:calc(100dvh - 57px);--g:5px;--y:7px;--target:31px;--body:9px}
+ .fsCap{display:none}
+ .fsNav{top:6px;left:12px;right:10px}
+ .fsList>button{min-height:36px;padding-block:4px}
+ .fsList>button>span:not(.stars){font-size:13px}
+ .fsList>button>em{font-size:11px}
+ .fs-index>.fsTitle+.fsPrompt{display:none}
+ .fsGate .fsTag{min-height:17px}
+ .fsBoard:not(.fs-arrival,.fs-index) h2{margin-top:-23px}
+ .fsBar button.fsPrimary{font-size:12px}
+ .fsAxes>div span strong{font-size:14px}
+ .fsKits>button>span small{display:none}
+ .fsTitle h2{font-size:19px}
+ .fsBays button,.fsParts button{min-height:43px}
+}
+
+body[data-view=farshore] .trStage .trTabs button{width:auto;min-width:52px;padding:0 7px}
+.fsNode:disabled{transform:translate(-50%,-50%);pointer-events:none!important}
+@media(max-width:350px),(max-height:380px){
+ .fsBlocks button{font-size:10px}
+ .fsBlocks button small{font-size:9px}
+ .fsRead>span{font-size:10px}
+ .fsProgress button{min-height:26px}
+ .fsGate .fsPrompt{font-size:11px}
+ .fsTitle h2,.fsAsk h2{letter-spacing:.015em}
+ .fsBoard .fsBar button{padding-inline:6px}
+ .fsBar{gap:5px}
+ .fsKits>button>em{gap:4px}
+}
+@media(max-height:350px) and (min-aspect-ratio:1.24){
+ .fsGate .fsBoard{--g:4px;--target:29px;--y:6px}
+ .fsBoard:not(.fs-arrival,.fs-index) h2{margin-top:-22px}
+ .fsGate .fsBlocks button{min-height:51px;padding:2px 1px}
+ .fsGate .fsRead{padding-block:2px}
+}

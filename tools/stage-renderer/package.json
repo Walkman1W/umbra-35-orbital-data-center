@@ -1,0 +1,1 @@
+{"name":"umbra35-stage-renderer","private":true,"version":"0.1.0","type":"module","dependencies":{"@napi-rs/canvas":"1.2.1","node-gles-webgl2":"0.5.2"},"devDependencies":{"node-api-headers":"1.9.0"}}

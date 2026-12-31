@@ -1,0 +1,357 @@
+{
+  "images": {
+    "ceramic.png": 1698737,
+    "CUPOLA \u00b7 Energy  /  6 Hz": 1973457,
+    "CUPOLA \u00b7 Flight  /  6 Hz": 1903693,
+    "CUPOLA \u00b7 Orbit  /  6 Hz": 6507902,
+    "GIBS | day": 347126,
+    "GIBS | lights": 378021,
+    "GIBS | night": 291674,
+    "GIBS | weather": 1005564,
+    "GIBS | world": 711703,
+    "polyimide.png": 2350649
+  },
+  "poses": 720,
+  "maxPosition": 0,
+  "maxAim": 3.0538293021796936e-07,
+  "maxFilter": 5.79212047213673e-08,
+  "maxSunError": 3.898763746300559e-05,
+  "maxRig": 0,
+  "maxTurn": 1.7927429780684179e-06,
+  "maxFov": 1.8336167926236158e-06,
+  "dials": 2.9839552036674004e-07,
+  "checks": [
+    {
+      "frame": 1,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 6,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 11,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 16,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 21,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 26,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 31,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 36,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 41,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 46,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 51,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 56,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 61,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 66,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 71,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 76,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 81,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 86,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 91,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 96,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 101,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 106,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 111,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 161,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 222,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 328,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 417,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 521,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 604,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    {
+      "frame": 719,
+      "seal": 0,
+      "roller": 0,
+      "knobs": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ],
+  "external": [],
+  "linked": []
+}

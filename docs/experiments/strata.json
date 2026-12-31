@@ -1,0 +1,15 @@
+{
+  "width": 3072,
+  "height": 1920,
+  "seed": 350035,
+  "max_km": 17.156753540039062,
+  "p99_km": 15.910822868347168,
+  "p90_light": 0.5804043412208557,
+  "fraction": 0.5280203925238716,
+  "bytes": 12054902,
+  "digest": "e55d6b5f8985b58a5507c90dcc5b6bd9b2ea6a4e4ea238795d9e3004232f617b",
+  "source": {
+    "day": "31612f555145fb56e2eac0d672f9c2c0830684fd2d7b9952c57eec5baa4c2601",
+    "weather": "d9ba82424001d5a7969b3e66d46844ff0de43c68d111b535fa40556fb5fdf809"
+  }
+}

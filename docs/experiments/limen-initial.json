@@ -1,0 +1,103 @@
+{
+  "count": {
+    "poses": 13,
+    "pairs": 13658,
+    "narrow": 690,
+    "crossingPairs": 247
+  },
+  "exception": {
+    "Bore / Blade": 48619,
+    "Ram / Base": 8552,
+    "Hook / Blade": 38523,
+    "Head / Saddle": 4879,
+    "Base / Head": 1044
+  },
+  "failure": {
+    "Bore / Blade": 38,
+    "Hook / Head": 39,
+    "Hook / Saddle": 4
+  },
+  "examples": {
+    "Bore / Blade": {
+      "at": "limit-0",
+      "instances": [
+        5,
+        2
+      ],
+      "faces": 34,
+      "materials": [
+        "Metal line | etched",
+        "Metal line | etched"
+      ],
+      "centre": [
+        0.6401,
+        -2.4252,
+        1.7678
+      ],
+      "aLocal": [
+        -0.085,
+        -0.0227,
+        0.1897
+      ],
+      "bLocal": [
+        1.8202,
+        1.497,
+        -0.506
+      ]
+    },
+    "Hook / Head": {
+      "at": "711",
+      "instances": [
+        2,
+        0
+      ],
+      "faces": 441,
+      "materials": [
+        "Phosphor bronze",
+        "Metal line | graphite"
+      ],
+      "centre": [
+        -0.0561,
+        -2.2155,
+        1.393
+      ],
+      "aLocal": [
+        -0.0575,
+        -0.0561,
+        -0.062
+      ],
+      "bLocal": [
+        -0.0771,
+        -2.207,
+        -0.3063
+      ]
+    },
+    "Hook / Saddle": {
+      "at": "711",
+      "instances": [
+        2,
+        0
+      ],
+      "faces": 15,
+      "materials": [
+        "Metal line | polished",
+        "Metal line | polished"
+      ],
+      "centre": [
+        -0.016,
+        -2.0749,
+        1.74
+      ],
+      "aLocal": [
+        -0.1981,
+        -0.016,
+        0.285
+      ],
+      "bLocal": [
+        -0.0467,
+        -2.1095,
+        0.137
+      ]
+    }
+  }
+}

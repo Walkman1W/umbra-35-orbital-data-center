@@ -1,0 +1,248 @@
+/* Tern RCS operator station. Match the camera gate in trim-shots.js. */
+.visitorSlate .kPilot{color:#95f4df;background:#093734ce;border:1px solid #61fdd260}
+.visitorSlate .kPilot:hover{color:white;background:#125046e0}
+@media(max-width:990px){
+ .kiteSlate.visitorSlate{gap:9px}
+ .visitorSlate .kPilot svg,.visitorSlate .kPartner svg{display:none}
+ .kiteSlate.visitorSlate button:not(.kiteBack){padding-inline:8px;gap:4px}
+}
+@media(max-width:470px){
+ .visitorSlate .kiteName,.visitorSlate .kVisitor svg{display:none}
+ .kiteSlate.visitorSlate{gap:6px}
+ .kiteSlate.visitorSlate button:not(.kiteBack){padding-inline:7px}
+}
+.trStage {
+ --a:#ffc084;--ice:#8deaff;--ok:#76fbd0;--aux:#aabdd0;--tray:clamp(302px,30.4vw,398px);
+ --s:clamp(13px,1.37vw,22px);--edge-gap:clamp(14px,2.8vw,48px);--space:clamp(9px,1.55vh,17px);
+ --button:35px;--tap:clamp(35px,3.3vw,46px);--lens:calc(3 * var(--tap) + 11px);
+ position:absolute;inset:0;pointer-events:none;font:500 13px/1.33 Space,"Microsoft YaHei UI","PingFang SC",sans-serif;
+ color:#eaf3fc;background:linear-gradient(270deg,#020714a0,transparent 55%),linear-gradient(0deg,#00091388,transparent 18%);
+}
+.trStage button{
+ color:#d7e6f6;background:#96bce80a;min-height:var(--button);border-radius:5px;gap:5px;
+ font-size:13px;letter-spacing:0;font-weight:600;padding:0 10px;line-height:1;white-space:nowrap;
+ border:1px solid #a6c9e73a;pointer-events:auto;transition:background-color .16s,border-color .16s
+}
+.trStage button svg{width:16px;height:16px;flex:none}
+.trStage button:disabled{opacity:.47;cursor:default}
+.trStage button:hover:enabled,.trStage button.sel,.trStage button.lit{
+ color:#c0f1ff;background:#21678d4a;border-color:#7bc9f69e
+}
+.trStage button:active:enabled{background:#4a8fa960;color:white}
+.trStage button.trGold{color:#241c18;background:var(--a);border-color:#ffd3aa;font-weight:700}
+.trStage button.trGold:enabled:hover{background:#ffdbb9;color:#1d2430}
+.trStage button.go{background:var(--ok);color:#0b2628;border-color:#d5fff7;box-shadow:0 0 17px #42eec030}
+.trStage button.go:enabled:hover{background:#b4ffea;color:#192d29}
+.trStage .warn,.trStage button.warn{color:#ff9971}
+.trStage small,.trStage b,.trStage kbd{font:500 12px var(--mono);letter-spacing:.01em}
+.trStage kbd{font-size:11px;color:#d7e9ffac}
+.trStage .go kbd{color:#12483ad6}
+.trTop,.trTools,.trKey{position:absolute;left:var(--pad);display:flex;align-items:center;gap:8px;text-shadow:0 2px 4px #000b}
+.trTop{top:max(11vh,82px);gap:18px}
+.trName small,.trCaption span:first-child{color:var(--a);font:500 11px var(--mono);letter-spacing:.17em}
+.trName h2{font-size:clamp(18px,1.66vw,26px);line-height:1.32;font-weight:700;margin:1px 0 0}
+.trTop button,.trTools button{background:#061423bd;backdrop-filter:blur(9px)}
+.trTop .trBack{border:0;border-right:1px solid #a8c9e858;background:none;border-radius:0;padding-left:0;padding-right:15px}
+.trTabs{display:flex;gap:3px}
+.trTabs button{font:500 12px var(--mono);padding:0;width:36px}
+.trStage .trTabs button.sel,.trStage .trTabs button.sel:enabled:hover{background:#ffbe88;color:#0c1928;border-color:#ffe1bf}
+.trTools{bottom:max(8.5vh,61px)}
+.trTools button.ib{width:var(--button);padding:0}
+.trTools button.sel{background:#15324ce0}
+.trKey{font-size:11px;bottom:max(3.1vh,22px);color:#c2d4e5}
+.trKey kbd{color:#edf6ff;margin-left:9px;font-size:12px}
+.trKey kbd:first-child{margin:0}
+.trConsole{
+ position:absolute;right:var(--edge-gap);top:calc(50% + 19px);transform:translateY(-50%);
+ width:var(--tray);padding:var(--s);display:flex;flex-direction:column;gap:var(--space);
+ background:linear-gradient(135deg,#112438ee,#05101fe8 56%,#0b1928ef);
+ border:1px solid #a2c5de47;border-radius:12px;box-shadow:0 15px 48px #0004;backdrop-filter:blur(19px);
+}
+.trConsole:before{content:"";position:absolute;left:var(--s);top:-1px;width:39px;height:2px;background:var(--a)}
+.trCaption,.trStats,.trSelect,.trDo,.trAgain,.trRecord,.trFoot,.trReplay,.trResult>div:first-child{
+ display:flex;justify-content:space-between;align-items:center;gap:6px
+}
+.trCaption{font:500 11px var(--mono);color:var(--aux);letter-spacing:.09em}
+.trRange{display:grid;grid-template-columns:1fr 1fr auto;gap:13px 8px;font:500 11px var(--mono);color:#b8cad9;white-space:nowrap}
+.trRange b{font-size:clamp(20px,1.94vw,28px);color:#f6f8ff}
+.trRange span{display:block;color:var(--aux);font:500 12px/1.35 Space,"Microsoft YaHei UI",sans-serif}
+.trGauge{position:relative;height:6px;background:#2b4154;grid-column:1/-1;margin:0 3px 3px;border-radius:2px}
+.trGauge>*{display:block;height:100%;position:absolute;left:0;top:0}
+.trGauge i{background:#d97b515e}
+.trGauge.late i{background:#fe8b60}
+.trGauge em{background:#68e8bb;box-shadow:0 0 11px #94fce032}
+.trGauge u{top:-5px;height:16px;width:3px;background:white;margin-left:-1.5px;box-shadow:0 0 6px white}
+.trStats{color:#b1c1d2;font-size:11px;white-space:nowrap;padding-bottom:var(--space);border-bottom:1px solid #9ebcd22c}
+.trStats b,.trStats span{color:inherit}
+.trStats b{color:#e1f3ff}
+.trSelect{gap:4px}
+.trSelect span{color:#9be0f8;font-weight:600}
+.trSelect span:before{content:"◈";margin-right:6px}
+.trSelect button{padding:0 8px;font-size:12px;min-height:32px}
+.trSelect button:last-child{margin-left:auto;gap:4px}
+.trSelect button i{width:5px;height:5px;border-radius:50%;background:#8ab1c6}
+.trSelect button.sel i{background:#98ebff}
+.trSelect button i.good{background:var(--ok)}
+.trDash{display:grid;grid-template-columns:1fr 1fr;gap:4px;align-items:center}
+.trDash.locked button{opacity:.5}
+.trScope,.trStick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.trScope svg{width:var(--lens);height:var(--lens);overflow:visible}
+.trScope small,.trStick small{font:500 11px var(--mono);color:var(--aux);white-space:nowrap}
+.trScope small{color:var(--a)}
+.trStick>div{display:grid;grid-template-columns:repeat(3,var(--tap));grid-template-rows:repeat(3,var(--tap));gap:4px}
+.trStick button{min-height:0;padding:0;width:100%;height:100%;color:#dfebff}
+.trStick .trZero{font-size:12px;padding:0;color:#8ceddc;border-color:#88e6d855}
+.trStick .pulse2,.trStick .pulse-2{grid-column:2}
+.trStick .pulse-1{grid-column:1}
+.trStick button svg{width:21px;height:21px}
+.trHint{display:flex;align-items:center;min-height:3.1em;line-height:1.48;color:#d4e5f4;font-size:13px;text-wrap:pretty;padding-left:10px;border-left:2px solid #7898bc}
+.trHint.go{color:var(--ok);border-color:var(--ok)}
+.trDo button,.trAgain button{flex:1;min-height:43px}
+.trDo>button:last-child{flex:none;min-width:53px}
+.trDo>button{min-width:0}
+.trDo>button kbd{min-width:0}
+.trResult{display:grid;gap:var(--space)}
+.trResult h2{font-size:21px;color:#ffad7c}
+.trResult.won h2{color:var(--ok)}
+.trResult p{color:#d8e7fb;line-height:1.55}
+.trFoot,.trRecord{color:var(--aux);font-size:12px}
+.trFoot button{font-size:11px;height:32px;min-height:0}
+.trRecord b{display:block;color:white;font-size:15px}
+.trReplay small{white-space:nowrap}
+.trReplay input{width:30px;flex:1;pointer-events:auto}
+.trReplay button{min-width:unset;width:auto}
+.trStage .trReplay .ib{padding:0 6px}
+
+@media(max-height:700px){
+ .trStage{--s:14px;--space:9px;--tap:37px;--button:32px}
+ .trTabs button{width:33px}
+ .trTop{top:73px}
+ .trCaption{display:none}
+ .trDo button,.trAgain button{min-height:38px}
+ .trRange{gap:9px}
+ .trRange b{font-size:20px}
+ .trHint{font-size:12px}
+ .trStats{padding-bottom:6px}
+}
+@media(max-height:611px){
+ .trStage{--tap:33px;--space:7px;--s:12px}
+ .trTop{gap:9px}
+ .trTools{bottom:23px}
+ .trKey{display:none}
+ .trName h2{font-size:17px}
+ .trName small{font-size:10px}
+}
+@media(max-width:779px),(max-aspect-ratio:1/1),(max-height:550px) and (orientation:landscape){
+ .trStage{--s:12px;--space:7px;--button:32px;--tap:35px;--low:min(338px,53.8vh);--edge-gap:14px}
+ .trCaption,.trKey{display:none}
+ .trTop{top:70px;left:var(--edge-gap);right:var(--edge-gap);gap:11px}
+ .trTop .trBack{padding-right:10px}
+ .trTabs{margin-left:auto}
+ .trName h2{font-size:16px}
+ .trStage button{font-size:12px}
+ .trConsole{top:auto;transform:none;right:var(--edge-gap);left:var(--edge-gap);width:auto;bottom:max(10px,env(safe-area-inset-bottom));gap:var(--space);max-width:532px;margin:auto;border-radius:9px}
+ .trTools{left:var(--edge-gap);bottom:calc(var(--low) + max(14px,env(safe-area-inset-bottom)));gap:5px}
+ .trTools button{padding-inline:8px}
+ .trRange{gap:8px 5px;align-items:center}
+ .trRange span{display:inline;font-size:11px}
+ .trRange b{font-size:15px}
+ .trGauge{height:5px}
+ .trGauge u{top:-4px;height:13px}
+ .trStats{font-size:11px;line-height:1.2;padding:0;border:none}
+ .trStats b,.trSelect button b{font-size:11px}
+ .trSelect button{min-height:29px}
+ .trDash{gap:5px}
+ .trScope,.trStick{gap:1px}
+ .trScope small,.trStick small{font-size:10px}
+ .trStick button{font-size:12px}
+ .trHint{min-height:2.63em;line-height:1.32;padding-left:7px;font-size:12px}
+ .trDo button,.trAgain button{min-height:35px}
+ .trDo .trGold{flex:1.2}
+ .trFoot,.trRecord{font-size:11px}
+ .trResult h2{font-size:18px}
+ .trResult p{font-size:12px}
+ .trRecord b{font-size:13px}
+}
+@media(orientation:portrait) and (min-width:560px){
+ .trStage{--edge-gap:max(18px,calc(50vw - 266px))}
+ .trTop{top:80px}
+ .trName h2{font-size:19px}
+ .trStage button:not(.trAxis,.trZero){padding-inline:14px}
+}
+@media(max-height:646px),(max-width:359px){
+ .trStage{--tap:31px;--s:9px;--space:5px;--edge-gap:10px;--button:31px}
+ .trRange span{display:none}
+ .trName h2{font-size:14px}
+ .trName small{display:none}
+ .trTabs button{width:30px;padding-inline:5px}
+ .trStage button{font-size:11px}
+ .trTools button,.trStage .trSelect button{padding-inline:6px}
+ .trStick button{font-size:11px}
+ .trScope small,.trStick small{font-size:10px}
+ .trStage .trSelect button{min-height:27px}
+ .trStage .trRange span{display:inline}
+ .trStage .trRange b{font-size:14px}
+ .trRange{font-size:10px}
+ .trStats b,.trStats{font-size:10px}
+ .trTop .trBack{padding:0 6px 0 0}
+ .trTop{gap:8px}
+ .trHint{font-size:11px}
+}
+@media(max-width:360px){
+ .trRange{font-size:9px;gap:7px 4px}
+ .trRange span{font-size:10px}
+ .trStage .trRange b{font-size:13px}
+ .trTop{top:65px}
+ .trStage .trDo button,.trStage .trAgain button{padding-inline:6px}
+ .trTools{bottom:calc(var(--low) - 6px)}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .trStage{--tray:clamp(240px,44vw,332px);--edge-gap:10px;--tap:clamp(27px,8.85vh,34px);--s:9px;--space:6px;--button:31px}
+ .trConsole{right:10px;left:auto;width:var(--tray);top:calc(50% + 21px);transform:translateY(-50%);bottom:auto}
+ .trTop{top:55px;left:12px;right:auto;gap:6px}
+ .trName small{display:none}
+ .trName h2{font-size:14px}
+ .trTop .trBack{padding-right:5px}
+ .trTabs button{width:29px}
+ .trTools{left:11px;bottom:12px}
+ .trStage button{font-size:11px}
+ .trStage .trRange b{font-size:14px}
+ .trRange{font-size:9px;gap:7px 4px}
+ .trRange span{font-size:10px}
+ .trStage .trDo button,.trStage .trAgain button{padding-inline:6px}
+ .trSelect span{font-size:11px}
+ .trHint{font-size:11px}
+}
+@media(max-height:364px) and (orientation:landscape){
+ .trStage{--tap:27px;--s:7px;--space:4px;--button:30px}
+ .trStage .trRange b{font-size:12px}
+ .trStage .trDo button{padding-inline:3px;gap:3px}
+ .trRange span{font-size:9px}
+ .trSelect button i{display:none}
+ .trStats,.trStats b,.trSelect b,.trScope small,.trStick small{font-size:9px}
+ .trDo button,.trAgain button{min-height:30px}
+ .trStage .trSelect button{min-height:24px}
+ .trStick>div{gap:3px}
+ .trStick button svg{width:17px;height:17px}
+ .trTop{top:50px}
+ .trResult p{line-height:1.3}
+ .trStage .trTabs button{width:27px}
+}
+@media(max-height:318px) and (orientation:landscape){
+ .trStats,.trStick small,.trScope small{display:none}
+ .trStage{--tap:25px;--s:5px}
+}
+@media(max-height:550px) and (orientation:landscape) and (max-width:520px){
+ .trName,.trTop .trBack svg{display:none}
+ .trStage{--tray:228px}
+ .trTools{flex-wrap:wrap;max-width:calc(100vw - 259px)}
+}
+
+.trGlass{position:absolute;top:0;left:0;pointer-events:none;filter:drop-shadow(0 1px 3px #031222)}
+.trGlass>*{position:absolute;display:block}
+.trGlass i{width:74px;height:74px;inset:-37px auto auto -37px;border:1px solid #9fe8ff70;border-radius:50%}
+.trGlass b{width:92px;height:92px;inset:-46px auto auto -46px;background:
+ linear-gradient(90deg,#b4ecff 22%,transparent 22% 78%,#b4ecff 78%) center/100% 1px no-repeat,
+ linear-gradient(#b4ecff 22%,transparent 22% 78%,#b4ecff 78%) center/1px 100% no-repeat}
+.trGlass b:before{content:"";position:absolute;left:44px;top:44px;width:4px;height:4px;background:#b4ecff;border-radius:100%}
+.trGlass em{top:-7px;left:-7px;width:14px;height:14px;border:2px solid var(--a)}

@@ -1,0 +1,17 @@
+{
+  "count": {
+    "poses": 127,
+    "pairs": 450554,
+    "narrow": 6097,
+    "crossingPairs": 1986
+  },
+  "exception": {
+    "Bore / Blade": 391484,
+    "Ram / Base": 79090,
+    "Hook / Blade": 12012,
+    "Head / Saddle": 47072,
+    "Base / Head": 4176
+  },
+  "failure": {},
+  "examples": {}
+}

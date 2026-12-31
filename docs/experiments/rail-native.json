@@ -1,0 +1,21 @@
+{
+  "instances": 59,
+  "cuts": 10,
+  "frames": 720,
+  "stride": 1,
+  "images": {
+    "ceramic.png": 1698737,
+    "GIBS | day": 347126,
+    "GIBS | lights": 378021,
+    "GIBS | night": 291674,
+    "GIBS | weather": 1005564,
+    "GIBS | world": 711703,
+    "polyimide.png": 2350649,
+    "polyimide.png.001": 2350649
+  },
+  "linkedObjects": [],
+  "maxTransform": 8.392333974427402e-07,
+  "maxEye": 0,
+  "maxAim": 5.405651672845201e-07,
+  "maxSun": 3.182751294567178e-05
+}

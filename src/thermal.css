@@ -1,0 +1,232 @@
+/* Rotary union · single instrument desktop and touch layouts */
+.loopUI{position:absolute;inset:clamp(70px,10vh,110px) var(--pad) max(21px,4vh,env(safe-area-inset-bottom));display:flex;align-items:center;justify-content:space-between;font-size:14px;--body:#09121eee;--faint:#e2f0ff11;--thin:1px solid #aacbff30}
+.loopTools,.loopPanel{pointer-events:auto;background:var(--body);border:var(--thin);border-radius:9px;box-shadow:0 12px 36px #01071159}
+.loopPanel{width:min(39vw,408px);max-height:100%;overflow:auto;padding:clamp(14px,1.4vw,23px);display:grid;gap:clamp(8px,1.42vh,19px);scrollbar-width:thin;overscroll-behavior:contain}
+.loopTools,.loopHead,.loopHead>div,.loopBar,.loopBar>span,.loopFoot,.loopValve,.loopBand,.loopStats,.loopTemps,.loopScore>div,.loopButtons,.loopLevels{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.loopTools{align-self:flex-end;padding:5px;gap:1px}
+.loopUI button{font-size:13px;letter-spacing:0;gap:6px;white-space:nowrap;padding:0 10px;border-radius:5px}
+.loopUI button.ib{padding:0;width:34px;min-height:34px;height:34px}
+.loopUI button:not(.primary):hover{color:white;background:#97cbff30}
+.loopUI button.coach{background:#85dced22;color:#99e7ef}
+.loopHead h2{font-size:21px;letter-spacing:.03em;font-weight:550;margin-right:auto}
+.loopHead span{font:13px var(--mono);color:var(--muted)}
+.loopHead>div{background:var(--faint);padding:2px;border-radius:5px;gap:1px}
+.loopHead>div button{min-height:32px}
+.loopBar,.loopValve,.loopBand,.loopFoot,.loopScore{font:12px/1.48 var(--mono);color:#bfccda}
+.loopBar>span{color:#e2f2ff;gap:6px}
+.loopBar>span svg{width:15px;height:15px;color:#ffb778}
+.loopBar b,.loopValve b,.loopUI .loopBest{color:var(--teal);font-weight:450}
+.loopUI .loopBest{min-height:21px;font-size:12px;padding:0}
+.loopBar{padding-bottom:12px;border-bottom:var(--thin)}
+.loopTemps small,.loopStats small{font-size:12px;display:block;color:var(--muted);white-space:nowrap}
+.loopTemps strong,.loopStats strong{display:block;margin-top:5px;font:500 clamp(19px,1.97vw,32px)/1.1 var(--mono);color:#aaccf6;white-space:nowrap}
+.loopTemps .loopCore strong{color:var(--orange)}
+.loopTemps .loopForecast strong{color:#fcf1e4}
+.loopUI .offline strong,.loopUI.caution .loopValve b,.loopUI.caution .loopForecast strong,.loopUI.urgent .loopValve b,.loopUI.urgent .loopCore strong{color:#ff8369}
+.loopBand{font-size:11px;color:var(--muted);margin-top:7px}
+.loopBand span:first-child{color:var(--teal)}
+.loopBand span:nth-child(2){color:#aaccf6}
+.loopTrace{background:#050916a6;border:var(--thin);border-radius:4px;overflow:hidden;padding:0 2px}
+.loopTrace svg{display:block;width:100%;height:clamp(65px,12vh,140px)}
+.loopStats strong{font:500 12px/1.1 var(--mono);color:#f1f5ff}
+.loopStats small{font-size:11px}
+.loopStats{padding-bottom:clamp(9px,1.7vh,21px);border-bottom:var(--thin)}
+.loopButtons button,.loopLevels button{flex:1;min-height:42px;background:var(--faint);font:500 13px var(--mono);padding:0 6px}
+.loopLevels button{font-size:16px;color:#d6e8ff;border-bottom:2px solid #aabfc525}
+.loopLevels button.chosen,.loopLevels button.chosen:not(.primary):hover{color:#ffc189;background:#ff9f501f;border-color:#ffae70;opacity:1}
+.loopButtons button.primary{flex:1.65;color:#191209;background:#ffb37c;font-family:inherit;font-weight:600}
+.loopFoot{color:var(--muted);font-size:11px}
+.loopScore p{margin-top:6px}
+.loopScore b{color:var(--teal);font:500 22px var(--mono)}
+@media(max-width:915px),(max-height:695px){
+ .loopUI{inset:65px 2vw 14px}
+ .loopPanel{gap:7px;padding:12px;width:min(44vw,366px)}
+ .loopUI button{font-size:12px;padding:0 8px}
+ .loopTrace svg{height:65px}
+ .loopBar,.loopStats{padding-bottom:7px}
+ .loopBand{margin-top:0}
+ .loopButtons button,.loopLevels button{padding:0 4px;min-height:37px}
+ .loopTemps small,.loopStats small,.loopBand,.loopFoot{font-size:10.5px}
+ .loopValve,.loopStats strong,.loopBar{font-size:11px}
+ .loopHead h2{font-size:18px}
+}
+@media(max-width:779px) and (min-height:551px),(max-aspect-ratio:103/100){
+ .loopUI{inset:max(65px,env(safe-area-inset-top)) max(10px,2.7vw) max(9px,env(safe-area-inset-bottom));flex-direction:column}
+ .loopPanel{width:min(490px,100%);gap:6px;padding:11px 14px;max-height:min(55vh,450px)}
+ .loopTools{align-self:center;padding:3px}
+ .loopTools button{min-height:32px}
+ .loopTemps strong{font-size:21px;margin-top:2px}
+ .loopHead>div button{min-height:29px}
+ .loopHead button.ib{min-height:32px;height:32px}
+ .loopBar,.loopStats{padding-bottom:6px}
+ .loopTrace svg{height:clamp(40px,6.6vh,72px)}
+ .loopBand{font-size:10.5px}
+ .loopHead h2{font-size:17px}
+ .loopButtons button,.loopLevels button{min-height:37px}
+ .loopLevels button{font-size:15px}
+ .loopFoot{font-size:10px}
+ .loopStats strong{margin-top:3px}
+}
+@media(max-width:360px),(max-height:685px) and (max-aspect-ratio:103/100){
+ .loopPanel{padding:6px 8px;gap:4px}
+ .loopStats,.loopFoot{display:none}
+ .loopBar,.loopBand,.loopValve,.loopUI .loopBest{font-size:10px}
+ .loopUI button:not(.ib){padding:0 5px;font-size:11px}
+ .loopLevels,.loopButtons{gap:4px}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .loopUI{inset:51px max(9px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left))}
+ .loopTools{padding:2px;gap:0}
+ .loopUI button{padding:0 5px;min-height:28px;gap:4px}
+ .loopHead h2{font-size:15px}
+ .loopHead button.ib,.loopTools button.ib{height:30px;min-height:30px;width:29px}
+ .loopHead>div button{min-height:27px}
+ .loopBar,.loopStats{padding-bottom:4px}
+ .loopTrace svg{height:clamp(31px,11vh,57px)}
+ .loopTemps strong{font-size:18px;margin-top:0}
+ .loopPanel{padding:7px 10px;gap:4px;width:min(47vw,373px)}
+ .loopButtons button,.loopLevels button{min-height:32px;padding:0 3px;font-size:12px}
+ .loopButtons,.loopLevels{gap:4px}
+ .loopFoot{font-size:10px}
+ .loopStats strong,.loopStats small{font-size:10px;margin-top:1px}
+ .loopBand{font-size:10px}
+}
+@media(max-height:408px) and (orientation:landscape){
+ .loopStats{display:none}
+ .loopUI{inset-block:47px 6px}
+}
+@media(max-height:354px) and (orientation:landscape){
+ .loopFoot{display:none}
+ .loopPanel{gap:3px}
+ .loopTrace svg{height:26px}
+}
+
+@media(max-height:440px) and (orientation:landscape){
+ .loopSummary .loopFoot,.loopSummary .loopStats{display:none}
+ .loopScore p{font-size:10.5px;margin-top:2px}
+ .loopSummary .loopTrace svg{height:35px}
+}
+@media(max-height:354px) and (orientation:landscape){
+ .loopSummary .loopBar{display:none}
+ .loopSummary .loopTrace svg{height:22px}
+}
+
+/* Solar release · strip chart with a draggable preview cursor */
+.sailUI{position:absolute;inset:clamp(68px,10vh,107px) var(--pad) max(18px,3vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;justify-content:space-between;align-items:center;--s-line:1px solid #aacbff30;font-size:14px}
+.sailBox,.sailTools{pointer-events:auto;background:linear-gradient(129deg,#0d1927f5,#060e1bef);border:var(--s-line);border-radius:9px;box-shadow:0 12px 36px #01071159}
+.sailTools,.sailRow,.sailTitle,.sailTitle>div,.sailTitle>span,.sailInvite,.sailInvite>div,.sailCockpit,.sailGear,.sailBar,.sailActive,.sailResult,.sailResult>div{display:flex;align-items:center;gap:7px}
+.sailUI button{font-size:13px;letter-spacing:0;gap:6px;padding:0 11px;border-radius:5px;white-space:nowrap}
+.sailUI button.ib{width:34px;height:34px;min-height:34px;padding:0}
+.sailTools{align-self:flex-start;padding:4px;gap:1px}
+.sailUI button:not(.primary):hover{color:white;background:#97cbff30}
+.sailBox{width:min(878px,100%);padding:16px 21px;overflow:auto;scrollbar-width:thin;max-height:100%}
+.sailRow,.sailInvite,.sailResult,.sailCockpit,.sailActive{justify-content:space-between}
+.sailTitle{display:grid;grid-template-columns:auto auto;align-items:center;row-gap:4px;column-gap:17px}
+.sailTitle small{grid-column:1;color:var(--orange);font:11px var(--mono);letter-spacing:.09em}
+.sailTitle h2{font-weight:570;font-size:19px;grid-column:1;line-height:1.15;white-space:nowrap}
+.sailTitle>div,.sailTitle>span{grid-row:1 / span 2;grid-column:2;font-size:12px;white-space:nowrap}
+.sailTitle>div{background:#a0d7ff10;border-radius:6px;padding:2px;gap:0}
+.sailTitle>div button{min-height:32px}
+.sailStrip{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(56%,490px);white-space:nowrap}
+.sailMetric{font:12px var(--mono);color:#b2c7dc;padding-left:10px;border-left:var(--s-line)}
+.sailMetric small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+.sailMetric b{display:inline-block;color:#eef7ff;font:500 clamp(19px,1.9vw,25px)/1 var(--mono);margin-top:7px}
+.sailMetric:first-child b{color:var(--teal)}
+.sailUI .warning,.sailMetric.warning b{color:#ff8666}
+.sailMeasure{position:relative;height:11px;margin:31px 1px 16px;background:repeating-linear-gradient(90deg,#cae5ff72 0 1px,transparent 1px 5.4945%),#99b0ca30;border-radius:2px}
+.sailZone,.sailTick,.sailPlane{position:absolute;inset:0 auto 0 0}
+.sailZone{background:#ffa965bd;font:500 12px/1.1 var(--mono);color:#ffc393}
+.sailZone b{position:absolute;top:-19px;left:0;font-weight:500}
+.sailEnd{left:auto}
+.sailEnd b{left:auto;right:0}
+.sailTick{background:#7fdceb99}
+.sailPlane{width:3px;background:#f4fbff;box-shadow:0 0 8px #c8f2ff8a;transform:translateX(-50%);inset-block:-5px}
+.sailPlane:after{position:absolute;content:'';left:-3px;bottom:-2px;border:4.5px solid transparent;border-bottom-color:#fff}
+.sailMeasure:has(input:focus-visible){outline:1px solid var(--teal);outline-offset:6px}
+#sailLength{position:absolute;inset:-12px -7px;width:calc(100% + 14px);margin:0;padding:0;height:35px;opacity:.01;cursor:ew-resize;touch-action:pan-y}
+.sailInvite p{font-size:13px;color:#c6d5e5;line-height:1.55}
+.sailInvite button,.sailResult button,.sailGear button,.sailBar button{min-height:39px;background:#c6e6ff10}
+.sailUI button.primary{background:#ffb379;color:#191209;font-weight:600;padding:0 16px}
+.sailUI button.primary:hover{background:#ffc995}
+.sailUI button.chosen,.sailUI button.chosen:not(.primary):hover{background:#ffb77726;color:#ffc28e;box-shadow:inset 0 -2px #ffaf6a;opacity:1}
+.sailBest{color:var(--teal)}
+.sailActive,.sailRp,.sailResult>div:first-child>span:last-child{font:12px/1.38 var(--mono);color:#b5c7d9}
+.sailActive{margin-bottom:8px;color:#f9d5b0}
+.sailGear button{font:500 17px var(--mono);width:clamp(39px,4vw,53px)}
+.sailGear>span{font-size:13px;color:var(--muted);min-width:60px}
+.sailBar button{font:500 13px var(--mono)}
+.sailResult>div{gap:10px}
+.sailResult b{font-size:14px;font-weight:550}
+@media(max-width:940px),(max-height:620px){
+ .sailUI{inset:65px 2.25vw 12px}
+ .sailBox{padding:13px}
+ .sailTitle{column-gap:9px}
+ .sailUI button{font-size:12px;padding:0 9px;min-height:35px}
+ .sailUI button.primary{padding:0 13px}
+ .sailGear button{font-size:16px}
+ .sailMetric b{font-size:19px}
+ .sailMetric{padding-left:6px;font-size:11px}
+ .sailTitle h2{font-size:17px}
+ .sailInvite p{font-size:12px}
+ .sailStrip{gap:3px}
+ .sailBar,.sailResult>div,.sailGear{gap:5px}
+}
+@media(max-width:785px) and (min-height:551px),(max-aspect-ratio:103/100),(max-width:539px){
+ .sailUI{inset:max(65px,env(safe-area-inset-top)) max(9px,2.7vw) max(9px,env(safe-area-inset-bottom))}
+ .sailBox{padding:11px 14px;width:min(530px,100%)}
+ .sailTools{align-self:center;padding:3px}
+ .sailTitle small,.sailRp{display:none}
+ .sailRow,.sailInvite,.sailCockpit,.sailResult{flex-direction:column;align-items:stretch;gap:7px}
+ .sailTitle,.sailResult>div,.sailBar,.sailGear{display:flex;justify-content:space-between}
+ .sailTitle h2{font-size:16px}
+ .sailTitle>div button{min-height:29px}
+ .sailStrip{width:auto}
+ .sailMetric{font-size:10px}
+ .sailMetric small{font-size:11px}
+ .sailMetric:first-child{border:0;padding-left:0}
+ .sailMetric b{display:inline-block;margin-top:5px;font-size:clamp(15px,4.6vw,20px)}
+ .sailMeasure{height:10px;margin:28px 1px 13px}
+ .sailZone b{font-size:11px;top:-17px}
+ .sailZone:not(.sailEnd) b{left:50%;transform:translateX(-50%)}
+ .sailZone:nth-last-child(3):not(.sailEnd) b,.sailZone:nth-last-child(4):not(.sailEnd) b{left:0;transform:translateX(-45%)}
+ .sailInvite>div{display:flex}
+ .sailUI .sailInvite button,.sailGear button,.sailBar button,.sailResult button{flex:1}
+ .sailInvite p{line-height:1.48}
+ .sailActive{font-size:12px;margin-bottom:7px}
+ .sailGear>span{font-size:11px;min-width:52px}
+ .sailBar button,.sailUI .sailBar button.primary,.sailResult button,.sailUI .sailResult button.primary{padding:0 4px}
+ .sailResult b{font-size:12px}
+ .sailResult>div:first-child>span:last-child{font-size:10px}
+ .sailResult>div:first-child{flex-wrap:wrap}
+}
+@media(max-width:370px){
+ .sailBox{padding:9px}
+ .sailTitle h2{font-size:15px}
+ .sailMetric b{font-size:14px}
+ .sailUI button{font-size:11px}
+ .sailGear button{font-size:16px}
+ .sailGear>span{min-width:46px}
+ .sailResult>div:first-child>span:last-child{display:none}
+}
+@media(max-height:550px) and (min-width:540px) and (min-aspect-ratio:104/100){
+ .sailUI{inset:52px 2vw max(7px,env(safe-area-inset-bottom))}
+ .sailBox{padding:7px 12px}
+ .sailTools{padding:0}
+ .sailTools button,.sailUI button.ib{min-height:29px;height:29px}
+ .sailTitle small,.sailRp,.sailTitle h2{display:none}
+ .sailTitle{display:flex}
+ .sailTitle>div button{min-height:26px}
+ .sailStrip{width:auto;flex:1}
+ .sailMetric{text-align:center;padding-left:1px}
+ .sailMetric small{font-size:10px}
+ .sailMetric b{font-size:15px;margin-top:2px}
+ .sailMeasure{margin:19px 1px 9px;height:8px}
+ .sailZone b{font-size:10px;top:-15px}
+ .sailInvite p,.sailResult b,.sailGear>span{font-size:11px}
+ .sailActive{font-size:11px;margin-bottom:4px}
+ .sailGear>span{min-width:42px}
+ .sailUI button,.sailUI button.primary{font-size:11px;padding-inline:7px;min-height:31px}
+ .sailGear button{width:32px;font-size:14px}
+ .sailBar,.sailGear,.sailResult>div{gap:4px}
+ .sailResult>div:first-child>span:last-child{display:none}
+}

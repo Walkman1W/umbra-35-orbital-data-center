@@ -1,0 +1,175 @@
+/* Third cassette service. The camera and the service panel share one viewport. */
+.chxUI{position:absolute;inset:clamp(72px,10vh,116px) var(--pad) max(19px,3.2vh,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.chxHeader,.chxTools,.chxIntro,.chxLaunch,.chxGoal,.chxEnd,.chxMotion,.chxAction,.chxEnd>div:last-child,.chxReading,.chxEnd b{display:flex;gap:10px;align-items:center}
+.chxHeader{width:100%;justify-content:space-between;align-items:flex-start}
+.chxTitle{display:grid;gap:5px;text-shadow:0 1px 4px black,0 1px 12px black;position:relative;isolation:isolate}
+.chxTitle:before,.moteReview .moteBrand:before{content:'';z-index:-1;position:absolute;inset:-27px -52px -25px -33px;background:radial-gradient(ellipse at 40% 50%,#02070fc9 18%,#040b1766 48%,#0000 73%);pointer-events:none}
+.moteReview .moteBrand{isolation:isolate;position:relative}
+.chxTitle small,.chxTitle span{font:500 12px/1.25 var(--mono)}
+.chxTitle small{color:#ffb77b;letter-spacing:.15em}
+.chxTitle h2{font-size:clamp(20px,2vw,36px);letter-spacing:.075em;line-height:1.19}
+.chxTools{gap:4px}
+.chxTools .ib,.chxButton{border:1px solid #d5e6fc47;background:#06121fd9;backdrop-filter:blur(13px);height:40px;min-width:40px;color:var(--ink)}
+.chxButton{padding:0 15px;font-size:14px;gap:8px;letter-spacing:.018em}
+.chxLaunch .primary,.chxEnd .primary,.chxAction .primary,.chxEnd .secondary{min-width:100px;padding:0 16px;height:46px;gap:10px;letter-spacing:.05em}
+.chxLaunch .primary{min-width:144px}
+.chxLaunch .chxButton,.chxEnd .chxButton{height:46px}
+.chxTools .flipIcon svg{transform:scaleX(-1)}
+.chxPanel{background:linear-gradient(115deg,#0b1929ef,#040c18ec);backdrop-filter:blur(18px);border:1px solid #adcfee4a;border-radius:5px;box-shadow:0 18px 64px #0006;pointer-events:auto;width:100%;max-width:1016px;padding:15px 18px}
+.chxUI button{white-space:nowrap}
+.chxPanel button:not(.primary):hover:not(:disabled),.chxTools .ib:hover:not(:disabled){color:#ecfaff;background:#283a4e}
+.chxUI button:disabled{opacity:.48}
+.chxUI .ib>.ico,.chxPanel .ico{width:17px;height:17px}
+.chxUI button:not(:disabled):active{background:#cef9ec;color:#031314}
+.chxPanel p{font-size:13px;line-height:1.43;letter-spacing:.022em;color:#c6d3e6;margin:5px 0 0}
+.chxIntro,.chxEnd,.chxAction,.chxMotion{justify-content:space-between;gap:18px}
+.chxLead{max-width:335px;font-size:15px}
+.chxModes,.chxBanks,.chxMatrix{display:grid;gap:6px}
+.chxModes{grid-template-columns:repeat(3,minmax(88px,1fr));flex-shrink:0}
+.chxContract,.chxJob,.chxRow,.chxReading{background:#8198c51a;border:1px solid #9cc5ef21;padding:0;height:48px;font-size:14px}
+.chxContract{flex-direction:column;gap:4px;min-width:95px;height:54px;padding-inline:8px}
+.chxContract i{font:500 11px/1.2 var(--mono);color:#b0bfd8}
+.chxUI .chxContract.on,.chxUI .chxJob.select,.chxUI .chxRow.lit{border:1px solid #7fd6fb;color:#a7edff;background:#123451ea}
+.chxUI .chxContract.on i{color:inherit}
+.chxUI .advice{box-shadow:0 0 0 2px #62e7ba inset;color:#95ffd5!important;background:#0a554577!important}
+.chxEnd{max-width:745px}
+.chxEnd b,.chxMotion b{font-size:16px}
+.chxAction,.chxMotion{max-width:606px}
+.chxAction>span{font-size:15px}
+.chxMotion>div{flex:1;background:#b2cbe52a;height:4px}
+.chxMotion>div>i{display:block;background:var(--orange);height:100%}
+.chxWork{max-width:1040px;padding:10px 15px 15px}
+.chxGoal{margin-bottom:8px;gap:12px}
+.chxGoal>b{font-size:16px;letter-spacing:.05em;color:#ffe3c8}
+.chxGoal span{font-size:14px;line-height:1.35;color:#c6d5e6}
+.chxGoal .primary,.chxGoal .chxButton{height:35px;margin-left:auto;padding-inline:14px;gap:7px;min-height:34px;min-width:75px;font-size:14px}
+.chxBanks{grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.chxBank{display:grid;grid-template-columns:79px 1fr;gap:5px}
+.chxBank>div{display:grid;grid-template-columns:1fr 1fr;gap:4px;min-height:83px}
+.chxBank>div>span{display:grid;place-items:center;grid-column:1/-1;color:#7991ab;background:#01091855;font-size:14px}
+.chxJob{display:flex;gap:5px;height:auto;font-size:13px;min-height:32px;padding:3px;line-height:1}
+.chxJob kbd{display:none}
+.chxJob b{font:500 12px/1.2 var(--mono);color:#a0dcff}
+.chxBank>div>.chxJob:only-child,.chxBank>div>.chxJob:nth-child(3):last-child{grid-column:1/-1}
+.chxRow{height:auto;flex-direction:column;gap:6px;color:#cdddee;min-height:66px}
+.chxRow>b{font:500 20px/1.1 var(--mono)}
+.chxRow>small{font:500 12px/1 var(--mono);letter-spacing:.01em}
+.chxLoad{height:5px;display:flex;gap:2px;width:65%}
+.chxLoad i{flex:1;background:#c7dffc44}
+.chxLoad .charged{background:currentColor}
+.fault .chxRow{color:#ffb77b;background-color:#62271085;border-color:#ff9d6680}
+.chxBank .chxRow:disabled{opacity:.73}
+.chxRead{max-width:625px;padding:9px 14px 15px}
+.chxData{display:grid;grid-template-columns:2fr 3fr;gap:15px}
+.chxData>div:first-child{display:grid;align-items:center;justify-items:center;padding:7px 13px;background:#0f20336b;border:1px solid #7394b342}
+.chxData b{color:#ffd1a0;font-size:14px}
+.chxData small,.chxData i{font:500 12px/1.27 var(--mono);font-style:normal}
+.chxData small{width:100%;border-bottom:1px solid #cad6e4aa;padding-bottom:3px;text-align:center}
+.chxMatrix{grid-template-columns:1fr 1fr}
+.chxReading{font:500 13px/1 var(--mono);gap:6px;height:41px}
+.chxReading i{color:#69eac9;font-size:11px;letter-spacing:0}
+.chxReading b{color:#a4ddff}
+@media(min-width:1320px){.chxWork{max-width:1170px}.chxJob kbd{display:block;color:#8e9cad;font:500 10px var(--mono)}}
+@media(max-width:1030px){
+ .chxIntro,.chxAction,.chxEnd{gap:9px}
+ .chxLaunch .primary,.chxLaunch .chxButton{min-width:86px;padding-inline:9px;font-size:13px}
+ .chxLaunch .ico,.chxEnd .ico{display:none}
+ .chxContract{min-width:0;padding:4px}
+ .chxModes{grid-template-columns:repeat(3,minmax(76px,1fr));gap:4px}
+ .chxBanks{gap:5px}
+ .chxBank{grid-template-columns:57px 1fr}
+ .chxJob{gap:3px;font-size:12px}
+ .chxWork{padding-inline:8px}
+}
+@media(max-width:840px),(max-aspect-ratio:1.09){
+ .chxUI{inset:max(60px,calc(51px + env(safe-area-inset-top))) 3.8vw max(13px,env(safe-area-inset-bottom))}
+ .chxTitle h2{font-size:20px}
+ .chxTitle small,.chxTitle span{font-size:11px;letter-spacing:.02em}
+ .chxUI.active .chxTitle h2{font-size:17px}
+ .chxUI .chxTools .ib{width:35px;min-width:35px;height:38px;min-height:35px;padding:3px}
+ .chxPanel{max-width:536px;padding:10px}
+ .chxIntro,.chxEnd,.chxAction{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+ .chxLead{max-width:none;font-size:14px}
+ .chxLead p,.chxEnd p{margin:3px 0 0;font-size:12px}
+ .chxLaunch>button,.chxAction>button,.chxEnd button{flex:1}
+ .chxLaunch .primary,.chxLaunch .chxButton,.chxAction .primary,.chxEnd button,.chxEnd .primary,.chxEnd .secondary{height:40px;min-height:38px;min-width:0;font-size:14px;padding:0 8px}
+ .chxContract{height:48px}
+ .chxGoal{gap:7px;margin-bottom:7px}
+ .chxGoal>b{font-size:14px;letter-spacing:0}
+ .chxGoal span{font-size:12px}
+ .chxGoal .chxButton,.chxGoal .primary{font-size:13px;min-width:48px;padding:0 9px;letter-spacing:0}
+ .chxGoal .primary>.ico{display:none}
+ .chxBanks{grid-template-columns:1fr;gap:4px}
+ .chxBank{grid-template-columns:minmax(87px,28%) 1fr;gap:5px}
+ .chxBank>div{min-height:40px;display:flex;gap:4px}
+ .chxBank>div>*{flex:1}
+ .chxJob{height:100%;gap:4px;padding:2px;font-size:13px;letter-spacing:0}
+ .chxRow{display:grid;grid-template-columns:26px 1fr;grid-template-rows:1fr 1fr;min-height:40px;gap:1px 4px;padding:3px 6px}
+ .chxRow>b{grid-row:1/3;font-size:16px}
+ .chxRow>.chxLoad{width:100%;height:4px}
+ .chxRow>small{font-size:10px}
+ .chxData{grid-template-columns:1fr;gap:6px}
+ .chxData>div:first-child{display:flex;align-items:center;gap:7px;padding:6px;justify-content:center}
+ .chxData small{border:0;width:auto;padding:0}
+ .chxData small:before{content:"( "}.chxData small:after{content:" )  /"}
+ .chxData small,.chxData i,.chxData b{font-size:11px}
+ .chxReading{gap:4px;font-size:12px;height:43px}
+ .chxEnd>div:last-child{gap:6px}
+ .chxMotion{gap:10px}.chxMotion b{font-size:14px}
+}
+@media(max-width:420px){
+ .chxBank>div:has(.chxJob:nth-child(4)) .chxJob{font-size:10px;flex-direction:column;gap:1px}
+ .chxBank>div:has(.chxJob:nth-child(3)) .chxJob{font-size:11px;gap:2px}
+ .chxUI.active .chxTools{gap:3px}
+ .chxTitle span{font-size:10px}
+ .chxGoal b{font-size:13px}
+ .chxGoal .chxButton{min-width:47px}
+ .chxRead .chxGoal span{display:none}
+}
+@media(max-width:370px){
+ .chxUI{left:2.65vw;right:2.65vw}
+ .chxPanel{padding:7px}
+ .chxTools{gap:2px}
+ .chxUI .chxTools .ib{min-width:31px;width:31px;height:34px}
+ .chxGoal span,.chxData small,.chxData b,.chxData i{font-size:10px;letter-spacing:0}
+ .chxReading{gap:3px;font-size:11px}
+ .chxGoal .primary{min-width:38px}
+ .chxTitle h2{letter-spacing:0}
+}
+@media(orientation:landscape) and (max-height:555px){
+ .chxUI{inset:49px 2.5vw max(6px,env(safe-area-inset-bottom))}
+ .chxUI .chxPanel{display:flex;padding:6px 8px;gap:8px;max-width:865px}
+ .chxUI .chxWork,.chxUI .chxRead{display:block;width:43%;max-width:400px;margin-left:auto;padding:7px}
+ .chxUI .chxRead{width:49%;padding:6px}
+ .chxUI .chxTools .ib{height:33px;min-height:32px;width:34px;min-width:33px}
+ .chxUI .chxTitle small,.chxUI .chxLead p{display:none}
+ .chxTitle h2,.chxUI.active .chxTitle h2{font-size:15px}
+ .chxUI .chxLead b{font-size:12px}
+ .chxLead{flex-shrink:1}
+ .chxUI .chxHeader{align-items:flex-start}
+ .chxUI .chxGoal b,.chxUI .chxJob{font-size:11px}
+ .chxUI .chxGoal span{font-size:10px;letter-spacing:0}
+ .chxUI .chxGoal .primary,.chxUI .chxGoal .chxButton{height:31px;min-height:31px;padding-inline:6px;font-size:11px}
+ .chxGoal{gap:4px}
+ .chxBanks{grid-template-columns:1fr;gap:3px}
+ .chxBank{grid-template-columns:79px 1fr;gap:4px}
+ .chxBank>div{min-height:35px;display:flex;gap:3px}
+ .chxBank>div>*{flex:1}
+ .chxRow{min-height:34px;display:flex;flex-direction:row;gap:4px;padding:2px}
+ .chxRow>b{font-size:14px}.chxRow .chxLoad{width:19px}.chxRow small{font-size:9px}
+ .chxUI .chxData{grid-template-columns:1fr;gap:4px}
+ .chxUI .chxData>div:first-child{display:flex;justify-content:center;gap:6px;padding:4px}
+ .chxData small{width:auto;border:0;padding:0}
+ .chxUI .chxData small,.chxUI .chxData i,.chxUI .chxData b{font-size:10px}
+ .chxRead .chxGoal span{display:none}
+ .chxUI .chxReading{font-size:11px;min-height:31px;height:34px;gap:3px}
+ .chxUI .chxMotion,.chxUI .chxAction{max-width:574px}
+ .chxUI .chxAction>span{font-size:13px}
+ .chxUI .chxContract,.chxUI .chxLaunch button{min-height:36px;height:42px}
+}
+@media(orientation:landscape) and (max-height:555px) and (max-width:625px){.chxLead{display:none}.chxUI .chxWork,.chxUI .chxRead{width:51%}}
+
+.chxContract i{letter-spacing:0}
+@media(min-width:1060px) and (min-aspect-ratio:1.1){html:lang(en) .chxModes{grid-template-columns:repeat(3,125px)}}
+@media(max-width:1059px),(max-aspect-ratio:1.1){html:lang(en) .chxContract i span{display:none}}
+@media(max-width:371px){.chxContract{font-size:13px}.chxContract i{font-size:10px}}

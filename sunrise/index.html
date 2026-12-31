@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>轨道日出 · UMBRA 35</title>
+<link rel="icon" href="data:,"><style>
+*{box-sizing:border-box}body{margin:0;background:#02060d;color:#f6f5ef;font:14px "Microsoft YaHei UI",sans-serif;overflow:hidden;user-select:none}
+canvas,body:after{position:fixed;inset:0;width:100%;height:100%;touch-action:none}canvas{cursor:grab}canvas:active{cursor:grabbing}
+body:after{content:"";box-shadow:inset 0 0 11vw #01050b66;pointer-events:none;background:linear-gradient(180deg,#0007,transparent 14%,transparent 74%,#010611b8)}
+header,footer,#challenge,#hide,#toast{position:fixed;z-index:2}header,footer,.row,nav,button,a{display:flex;align-items:center;gap:10px}
+header,footer{left:3.1vw;right:3.1vw;justify-content:space-between}header{top:3.5vh}footer{bottom:4vh;align-items:flex-end}
+h1{margin:0;font:600 17px Arial;letter-spacing:4px;text-shadow:0 1px 6px black}em{font-style:normal;color:#ffb471}
+small,output{font:12px Consolas,monospace;letter-spacing:1px}small{font-size:10px;color:#ecad71;letter-spacing:2px}
+button,a{cursor:pointer;color:inherit;text-decoration:none;background:#06111fc4;border:1px solid #bddef439;font:inherit;justify-content:center;padding:0 15px;height:39px;border-radius:3px;backdrop-filter:blur(10px)}
+button:hover,a:hover,button.on{color:#ffd8a2;border-color:#ffbc81}button.on{background:#443124db}
+button:disabled{opacity:.4;cursor:default}.go{background:#ffc181;color:#111c27;font-weight:bold}.go:hover{color:#000;background:#ffdda2}
+nav{gap:3px}h2{font-size:clamp(24px,2.5vw,46px);margin:6px 0 14px;letter-spacing:.14em;font-weight:500;text-shadow:0 1px 8px #000}
+#timeline{display:grid;gap:8px;width:clamp(176px,19vw,382px);padding-bottom:6px;text-shadow:0 2px 4px #000}
+#timeline .row,label .row{justify-content:space-between}
+input{width:100%;height:19px;accent-color:#ffbb7e;margin:0;cursor:pointer}
+#challenge{background:#06101cf0;right:3vw;bottom:14vh;padding:22px;border:1px solid #fff3;width:min(320px,92vw);backdrop-filter:blur(12px)}
+label{display:grid;gap:7px;margin:14px 0}#challenge p{color:#c6d4df;line-height:1.75;font-size:13px}
+#metrics{font:14px/2 Consolas,monospace;color:#ffbc7b}#challenge .go{width:100%;margin-top:14px}
+#hide{top:3vh;right:3vw;opacity:.24}#hide:hover{opacity:1}
+#toast{bottom:23vh;width:100%;text-align:center;pointer-events:none;text-shadow:0 2px 6px #000}
+[hidden],.clean header,.clean footer,.clean #challenge,.clean #toast,.clean:after{display:none}
+#loader{position:fixed;inset:0;z-index:4;background:#030911;display:grid;align-content:center;text-align:center;letter-spacing:.23em;color:#ffbe86}
+@media(max-width:820px){header{top:2vh}button,a{font-size:12px;padding:0 10px;height:36px}header .row{gap:4px}h1{font-size:14px;letter-spacing:2px}footer{bottom:3vh;flex-wrap:wrap}#timeline{width:24vw}#challenge{bottom:15vh;padding:15px}}
+@media(max-width:620px) and (orientation:portrait){header,footer{left:4vw;right:4vw}#full{display:none}footer{display:grid;gap:15px;grid-template-columns:1fr auto}#views{grid-column:1/3}#timeline{width:100%}#challenge{bottom:12vh;right:4vw}.tuning #views,.tuning #timeline{display:none}.tuning footer{display:flex;justify-content:end}.tuning header{background:#040a14b3}#toast{bottom:31vh}h2{margin:5px 0 8px}nav button{flex:1}}
+@media(max-height:520px){#challenge{bottom:16vh;max-height:69vh;overflow:auto}.tuning #timeline{display:none}h2{font-size:18px;margin:3px 0}header,footer{gap:3px}button,a{height:32px;font-size:12px;padding:0 8px}}
+</style></head>
+<body>
+<div id="loader">UMBRA 35　·　正在载入轨道日出</div>
+<header><h1>UMBRA <em>35</em></h1><div class="row"><button id="quality">电影</button><button id="photo">净屏</button><button id="full">全屏</button><a id="game" href="./game.html">游戏菜单 ↗</a></div></header>
+<footer><div id="views"><small>LEO　 /　 FIRST LIGHT</small><h2>轨道日出</h2><nav><button class="on">全景</button><button>对接环</button><button>算力舱</button><button>翼面</button><button>远景</button></nav></div>
+<div id="timeline"><div class="row"><span id="phase">日出</span><output id="time"></output></div><input type="range" min="0" max="1000" id="day" value="805" aria-label="日出进度"></div>
+<div class="row"><button id="play">重播日出</button><button id="mission" class="go">校准翼面</button></div></footer>
+<section id="challenge" hidden><small>03　 /　 SUN TRACKING</small><p>让蓝色翼面朝向太阳，白色散热板侧对阳光。整站偏航已锁定在 25°。</p>
+<label><span class="row">太阳翼微调 <output id="rt"></output></span><input id="roll" aria-label="太阳翼微调" type="range" value="28" min="-35" max="35"></label>
+<label><span class="row">散热翼夹角 <output id="st"></output></span><input id="shade" aria-label="散热翼夹角" type="range" value="54" min="35" max="90"></label>
+<div id="metrics"></div><button class="go" id="lock" disabled>锁定姿态</button></section>
+<button id="hide" hidden>显示界面</button><div id="toast"></div><script src="loader.js"></script>
+</body></html>

@@ -1,0 +1,157 @@
+/* KITE instruments keep the horizon clear. */
+.kiteSlate{position:absolute;top:max(13vh,86px);left:var(--pad);display:flex;align-items:center;gap:18px;text-shadow:0 2px 9px #01060d}
+.kiteBack{padding:0 14px 0 0;border-right:1px solid #d3ebff47;min-height:38px;border-radius:0;color:#b9c7d8;font-size:12px}
+.kiteName small{font:500 11px var(--mono);letter-spacing:.23em;color:var(--orange)}
+.kiteName h2{font-size:clamp(19px,1.46vw,25px)}
+.kiteDeck{position:absolute;inset:auto var(--pad) max(18px,3vh,env(safe-area-inset-bottom));display:grid;align-items:center;grid-template-columns:minmax(0,1.22fr) minmax(400px,1fr);gap:5px 18px;text-shadow:0 1px 5px #010817}
+.kiteNotes{display:flex;align-items:center;gap:18px;grid-column:1/-1;font:500 12px var(--mono);color:#d4e2ee}
+.kiteNotes b{font-weight:500;color:var(--orange)}
+.kiteNotes button{font-size:12px;border-radius:4px;color:#a9b6c5;background:#030c19ad}
+.kiteNotes .kSquad{margin-left:auto}
+.kiteSlate .kPartner{align-self:center;gap:7px;padding:0 10px;min-height:33px;backdrop-filter:blur(8px);border:1px solid #d0e0fa47;background:#030f1fb8;color:#d6ecff;font-size:12px}
+.kiteSlate .kPartner:hover{color:#ffc395;border-color:#ffc3959e}
+.kPartner svg{width:16px}
+.kPartner svg:last-child{width:13px}
+.kAxes{margin-left:auto;min-height:38px;display:flex;align-items:center;color:#d0e1f3}
+.echoDeck .kiteShots{grid-template-columns:repeat(10,1fr)}
+.echoDeck .kiteShots button{font-size:clamp(10px,.787vw,14px)}
+.echoDeck .kiteNotes{padding:0 11px;background:linear-gradient(90deg,#061324b3,transparent 49%,#061324b3);border-radius:4px}
+.kiteShots,.kitePlay{background:linear-gradient(110deg,#061121f2,#070f19d9);border:1px solid #b4d2ff38;border-radius:6px;min-height:60px;padding:4px}
+.kiteShots{display:grid;grid-template-columns:repeat(8,1fr)}
+.kiteShots button{flex-direction:column;padding:3px 0;gap:1px;border-radius:4px;color:#c4d1dc;min-width:0;line-height:17px;font-size:clamp(10px,.86vw,14px);min-height:50px}
+.kiteShots small{font:500 10px var(--mono);letter-spacing:.128em;color:#839bad}
+.kiteDeck button.on,.kiteDeck button:hover{color:#ffd6aa;background-color:#dfa56521}
+.kiteShots button.on{background:#ffd3a3;color:#1c1c23}
+.kiteShots button.on small{color:#65472d}
+.kitePlay{display:flex;align-items:center;gap:6px;padding:4px 7px}
+.kitePlay .kiteClip{gap:6px;margin-right:5px;font-weight:700;font-size:12px;border-radius:4px;color:#ffbe89;background:#ff9e4417;border:1px solid #ffb88150}
+.kitePlay button{flex:none;padding:0 10px;min-width:35px;min-height:42px;border-radius:4px}
+.kitePlay button.ib{width:35px}
+.kitePlay .kRate{font:500 13px var(--mono)}
+.kitePlay input{flex:1;min-width:35px;margin:0 2px;width:100%}
+.kitePlay output{font:500 12px var(--mono);white-space:nowrap}
+.kitePlay output span{color:#91a4b8}
+@media(max-width:1190px){
+ .kiteDeck{grid-template-columns:1fr;gap:5px;max-width:710px;margin:auto}
+ .kiteNotes{gap:10px}
+ .kiteShots button{font-size:11px;min-height:39px}
+ .kiteShots,.kitePlay{min-height:46px;padding:3px}
+ .kitePlay button{min-height:36px}
+ .kiteSlate{top:max(10vh,76px)}
+ .kiteName h2{font-size:17px}
+}
+@media(max-width:640px){
+ .kiteSlate{top:max(10vh,68px);gap:10px}
+ .kiteName{display:flex;align-items:center;gap:10px;flex-direction:row-reverse}
+ .kiteName small{font-size:10px}
+ .kiteBack{min-height:32px}
+ .kiteNotes{font-size:11px;gap:7px}
+ .kiteNotes .kSquad{font-size:11px}
+ .kiteDeck{bottom:max(12px,2.4vh,env(safe-area-inset-bottom));left:3.6vw;right:3.6vw}
+ .kiteShots{grid-template-columns:repeat(4,1fr);gap:3px}
+ .kiteShots button{min-height:33px;padding:0;font-size:11px;flex-direction:row;gap:4px}
+ .kiteShots button small{font-size:9px}
+ .kitePlay{gap:2px}
+ .kitePlay .kiteClip{margin:0;font-size:11px;gap:2px}
+ .kitePlay output{font-size:11px}
+ .kitePlay button,.kitePlay button.ib{padding:0 6px;min-width:33px}
+ .kitePlay output span{display:none}
+}
+@media(max-width:479px){.kitePlay .kiteClip span{display:none}}
+@media(max-width:407px){.kiteShots button small,.kiteName small{display:none}}
+@media(max-height:620px) and (min-aspect-ratio:1/1){
+ .kiteName small,.kiteNotes,.kiteShots button small,.kitePlay output span{display:none}
+ .kiteName h2{font-size:15px}
+ .kiteSlate{top:62px;gap:11px}
+ .kiteDeck{bottom:max(9px,env(safe-area-inset-bottom));left:3vw;right:3vw;gap:3px;max-width:710px}
+ .kiteShots,.kitePlay{min-height:37px;padding:2px}
+ .kiteShots{grid-template-columns:repeat(8,1fr);gap:0}
+ .kiteShots button,.kitePlay button{min-height:31px;font-size:11px;padding:0 2px}
+ .kitePlay .kiteClip{padding:0 10px}
+}
+@media(max-height:380px) and (min-aspect-ratio:1/1){
+ .kiteSlate{top:51px}
+ .kiteName{display:none}
+ .kiteBack{font-size:11px;min-height:32px;gap:4px;background:#040a11bf;padding:2px 9px;border:0}
+ .kiteDeck{display:flex;align-items:center;gap:6px}
+ .kitePlay{min-width:42%;flex:1}
+ .kiteShots{flex-basis:48%;grid-template-columns:repeat(8,1fr)}
+ .kiteShots button span,.kitePlay .kiteClip span,.kitePlay output,.kitePlay button[data-go=kiteStart]{display:none}
+ .kiteShots button small{display:block;font-size:10px;letter-spacing:0}
+ .kitePlay .kiteClip{padding:0 6px;margin:0}
+}
+
+@media(max-width:740px){
+ .kAxes{display:none}
+ .echoDeck .kiteNotes{min-height:28px;padding:0 9px}
+}
+@media(max-width:640px) and (max-aspect-ratio:1/1){
+ .echoDeck .kiteShots{grid-template-columns:repeat(5,1fr)}
+ .echoDeck .kiteShots button{font-size:11px}
+ .echoDeck .kiteShots small{display:none}
+ .kiteSlate{right:var(--pad)}
+ .kiteSlate .kPartner{margin-left:auto;min-height:34px;font-size:11px;gap:3px;padding:0 7px}
+ .kiteName small{display:none}
+}
+@media(max-width:360px){.kiteName h2{font-size:14px}}
+@media(min-aspect-ratio:1/1) and (max-height:620px){
+ .kiteSlate .kPartner{font-size:11px;min-height:31px;padding:0 7px;gap:3px}
+ .echoDeck .kiteShots button{font-size:10px}
+}
+@media(min-aspect-ratio:1/1) and (max-height:380px){
+ .echoDeck .kiteShots button{padding:0}
+ .echoDeck .kiteShots button small{font-size:min(10px,1.75vw)}
+}
+
+.receiverWait{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:15px;background:radial-gradient(ellipse at 50% 120%,#8b4935 0,#172a4c 23%,#051123 53%,#02060d 80%);font-size:15px}
+.receiverWait small{font:500 12px var(--mono);letter-spacing:.3em;color:#ffbe89}
+.receiverWait>div{display:flex;gap:9px}
+
+.flyDeck .kiteShots{grid-template-columns:repeat(var(--count),minmax(0,1fr))}
+.flyDeck .kiteShots button small{font-size:14px;color:#e0e8ef;line-height:19px;letter-spacing:0;display:block}
+.flyDeck .kiteShots button.on small{color:#17212c}
+.flyDeck .kiteShots button span{font:500 10px var(--mono);opacity:.78}
+.flyNotes{padding:7px 10px;background:linear-gradient(90deg,#050e20dc,transparent 83%,#02071575);border-radius:4px}
+.flyScale{margin-left:auto}
+@media(max-width:640px){
+ .flyNotes{font-size:10px;padding:4px 8px;gap:9px;min-height:26px}
+ .flyDeck .kiteShots button span{display:none}
+}
+@media(max-width:380px){
+ .flyScale{font-size:9px}
+ .flyNotes{gap:6px;padding:3px}
+ .flyDeck .kiteShots button small{font-size:12px}
+}
+@media(max-height:380px) and (min-aspect-ratio:1/1){
+ .flyDeck .kiteShots{flex-basis:50%}
+ .flyDeck .kiteShots button small{font-size:12px}
+}
+
+.opticalSlate .kPartner.kPivot{margin-left:0}
+@media(max-width:804px){
+  .opticalSlate{gap:8px}
+  .opticalSlate .kiteName small,.opticalSlate .kPartner svg:last-child{display:none}
+}
+@media(max-width:630px){
+  .opticalSlate .kiteName{display:none}
+  .opticalSlate{right:var(--pad)}
+  .opticalSlate .kiteBack{padding-right:8px}
+  .opticalSlate .kPartner:not(.kPivot){margin-left:auto}
+}
+@media(max-width:385px){
+  .opticalSlate{gap:5px}
+  .opticalSlate button{font-size:11px}
+  .opticalSlate .kPartner svg,.opticalSlate .kRx svg{display:none}
+  .opticalSlate .kiteBack{font-size:10px;gap:3px}
+}
+
+/* Keep view and back controls legible against both enamel and Earth. */
+.kiteSlate.opticalSlate .kiteBack{
+  border:1px solid #afc0d050;border-radius:4px;min-height:33px;
+  padding:0 10px;color:#e7effa;background:#040b18d6;backdrop-filter:blur(9px)
+}
+.kiteSlate.opticalSlate .kiteBack:hover{color:#ffc395;background:#061023}
+.opticalSlate .kiteName{text-shadow:0 1px 3px #06142c,0 0 8px #031934,0 0 20px #03061c}
+@media(max-width:385px){
+  .kiteSlate.opticalSlate .kiteBack{padding:0 5px;min-height:32px}
+}

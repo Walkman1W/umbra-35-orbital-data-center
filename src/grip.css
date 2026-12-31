@@ -1,0 +1,73 @@
+.armCycle,.seatBack,.seatActions button,.seatGears button,.seatChoice .manualSeat{
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;background:#b5d5f208;border:1px solid #cbe1ff2b;
+ color:#e6f0ff;font-size:12px;font-weight:500;border-radius:5px;min-height:37px;min-width:0
+}
+.armCycle{font-size:11px;min-height:32px;padding:0 11px;white-space:nowrap;gap:9px;color:var(--gold,#ffba85);margin:1px 4px 1px 1px}
+.armCycle b{font-weight:500}
+.armCycle kbd{font-size:10px;opacity:.78}
+.armCycle .ico{width:15px}
+.armCycle:hover,.seatFinish button:hover:not(.primary),.seatChoice .manualSeat:hover,.seatGears button:hover,.seatActions button:hover{background:#c5e6ff1c}
+.seatChoice{display:grid;grid-template-columns:.89fr 1.08fr;gap:9px}
+.seatChoice .primary,.seatFinish .primary{padding:0 9px;letter-spacing:.015em;gap:6px;font-size:13px}
+.seatChoice .manualSeat{color:#a6f2ed;border-color:#7de9dd66;font-size:13px}
+.seatChoice .manualSeat .ico,.seatFinish .ico{width:16px;height:16px}
+.seatRead,.seatScale,.seatFigures{display:flex;justify-content:space-between;align-items:center}
+.seatRead{font-size:12px;color:#b9c8db;line-height:1.5;gap:6px}
+.seatRead b,.seatRead>span+span,.seatFigures b,.seatScale,.seatGears small,.seatActions button:first-of-type{font-family:var(--mono);font-weight:500}
+.seatRead b{color:var(--teal);display:inline-block;white-space:nowrap}
+.seatFigures{gap:9px;color:#b3c1d7;font-size:11px;margin:14px 0 16px}
+.seatFigures>span{display:flex;flex-direction:column;gap:4px}
+.seatFigures b{color:#fff;font-size:17px;white-space:nowrap}
+.seatFigures b.good,.seatNote.good{color:var(--teal)}
+.seatFigures b.bad,.seatNote.bad{color:#ff947f}
+.seatFigures b small{font-size:9px;letter-spacing:0;color:#a9b7cc}
+.seatTrack,.seatStrip{position:relative;height:13px;background:#cbdbf221;border-radius:1px;margin:3px 1px 6px}
+.seatTrack:before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(90deg,#abc4da66 0 1px,transparent 1px 5%)}
+.seatTrack span{position:absolute;min-width:2px;background:#64ebccab;height:100%}
+.seatTrack i,.seatTrack b{position:absolute;top:-4px;height:21px;width:2px;background:#fff;transform:translateX(-50%)}
+.seatTrack b{background:var(--gold,#ffaa68);width:3px;top:0;height:15px}
+.seatTrack b:before{content:'';position:absolute;top:-5px;left:-4px;border:5.5px solid transparent;border-top-color:#ffaa68}
+.seatScale{font-size:10px;color:#a8b9cc}
+.seatNote{font-size:12px;line-height:1.56;color:#d8e3f8;min-height:3.12em;margin:10px 0}
+.seatGears,.seatActions,.seatFinish{display:grid;gap:6px}
+.seatGears{grid-template-columns:repeat(4,1fr)}
+.seatGears button{position:relative;flex-direction:column;gap:3px;min-height:54px;padding:5px 0}
+.seatGears button.chosen,.seatActions button.selected{background:#ffb57122;border-color:#ffb571;color:#ffca94}
+.seatGears button.suggested:after{position:absolute;content:'';bottom:1px;height:2px;width:72%;background:#5dffea}
+.seatGears small{font-size:10px;color:#a6b8ca}
+.seatActions{grid-template-columns:.75fr .85fr 1.48fr 1.1fr;margin:8px 0 16px}
+.seatActions button{padding:3px;min-height:38px;width:auto}
+.seatFinish{grid-template-columns:.68fr 1.4fr;gap:9px}
+.wristSequence p{color:#d4e6f7;font-size:13px;line-height:1.55;margin:21px 0}
+.wristSequence .seatRead{margin:10px 0}
+.wristStrip{display:flex;gap:5px}.wristStrip span{padding:9px 0;border-bottom:2px solid #91a3b629;color:#94a6bd;font-size:12px;flex:1;text-align:center}
+.wristStrip .active{color:var(--gold,#ffb471);border-color:currentColor}.wristStrip .past{color:var(--teal);border-color:currentColor}
+.seatStrip{height:4px;margin:17px 0 8px}.seatStrip i{display:block;height:100%;background:#74e5d3}
+@media(max-height:720px),(max-width:780px){
+ .seatFigures{margin:7px 0 11px}.seatRead{font-size:11px}.seatFigures b{font-size:15px}
+ .seatNote{margin:6px 0;font-size:11px;min-height:2.9em}
+ .seatGears button{min-height:44px;flex-direction:row}
+ .seatActions{margin:6px 0 9px}.seatActions button{min-height:34px}
+ .seatChoice button.primary,.seatChoice .manualSeat,.seatFinish button.primary{min-height:40px;font-size:12px}
+ .armCycle{min-height:30px;padding:0 8px}.armCycle kbd{display:none}
+}
+@media(max-height:620px),(max-width:364px){
+ .seatGears button,.seatActions button,.seatChoice .manualSeat,.seatChoice button.primary,.seatFinish button.primary{font-size:11px}
+ .seatGears button{min-height:34px}.seatNote{margin:4px 0;line-height:1.36;min-height:2.72em}
+ .seatActions button{min-height:31px}.seatFigures{margin:5px 0 9px}.seatFigures>span{gap:1px}.seatFigures b{font-size:14px}
+ .seatActions{margin:5px 0}.seatTrack{height:9px}.seatTrack i{height:16px}.seatTrack b{height:11px}
+ .seatFinish button.primary,.seatChoice button.primary,.seatChoice button.manualSeat,.seatBack{min-height:33px}
+}
+@media(max-height:430px) and (orientation:landscape){
+ .armCycle{padding:0 6px;min-height:29px;gap:4px}
+ .softSeat .seatRead,.seatScale{display:none}
+ .seatFigures{margin:0 0 8px}.seatNote{font-size:10.5px}
+ .seatGears button{gap:2px}.seatGears small{font-size:9px}
+ .seatGears,.seatActions,.seatFinish{gap:4px}
+ .seatFinish button.primary,.seatChoice button.primary,.seatChoice button.manualSeat{font-size:11px;padding:0 4px}
+ .seatChoice button .ico,.seatFinish button .ico{display:none}
+ .wristSequence p{margin:8px 0}
+}
+
+.seatBack{font-size:12px;padding:0 3px;white-space:nowrap}
+@media(max-height:375px){.seatBack{font-size:11px}.seatFinish{grid-template-columns:1fr 1.72fr}}

@@ -1,0 +1,126 @@
+{
+  "nominal": [
+    {
+      "n": 288,
+      "rms": 0.22375319253843579,
+      "max": 0.49532281502667375
+    },
+    {
+      "n": 288,
+      "rms": 8.002322828458972e-17,
+      "max": 2.3551386880256624e-16
+    }
+  ],
+  "held": [
+    {
+      "n": 288,
+      "rms": 0.23065889021628105,
+      "max": 0.5025921967062396
+    },
+    {
+      "n": 288,
+      "rms": 7.191609257662634e-17,
+      "max": 2.391654643720554e-16
+    }
+  ],
+  "reach": [
+    0.009919005213249288,
+    0.05172146212324735
+  ],
+  "limits": {
+    "L": [
+      44.71528383139549,
+      133.17035977355806
+    ],
+    "R": [
+      99.9234161151201,
+      109.71723146912095
+    ],
+    "ankle": 1.1443916996305594e-16,
+    "cord": 0.00020634512742989664,
+    "slack": 0.1374475121457146
+  },
+  "tests": 19320,
+  "poses": 42,
+  "contacts": {
+    "EvaVisor / EvaChest": 20,
+    "EvaThighL / EvaChest": 42,
+    "EvaForeL / EvaTool": 27,
+    "EvaTool / EvaChest": 5,
+    "EvaTool / EvaVisor": 7,
+    "EvaTool / EvaHelmet": 3,
+    "EvaForeL / EvaChest": 1
+  },
+  "first": {
+    "EvaVisor / EvaChest": [
+      0,
+      "seat",
+      0,
+      179
+    ],
+    "EvaThighL / EvaChest": [
+      0,
+      "seat",
+      0,
+      114
+    ],
+    "EvaForeL / EvaTool": [
+      0,
+      "seat",
+      0,
+      57
+    ],
+    "EvaTool / EvaChest": [
+      7,
+      "extended",
+      0,
+      156
+    ],
+    "EvaTool / EvaVisor": [
+      9,
+      "seat",
+      0,
+      14
+    ],
+    "EvaTool / EvaHelmet": [
+      13,
+      "tip",
+      0,
+      8
+    ],
+    "EvaForeL / EvaChest": [
+      16,
+      "extended",
+      0,
+      354
+    ]
+  },
+  "paired": [
+    "Deck Cupboard",
+    "Deck Port",
+    "Deck Drawer",
+    "Deck Cassette01",
+    "Deck Hold",
+    "Deck BootL",
+    "Deck BootR",
+    "Waist Chest",
+    "Waist ThighL",
+    "Waist ThighR",
+    "Chest Helmet",
+    "Helmet Visor",
+    "Chest UpperL",
+    "Chest UpperR",
+    "Grip Tool",
+    "Hold ForeR",
+    "Grip ForeL",
+    "Tool Bit",
+    "Bit Drawer",
+    "Deck Bit",
+    "ThighL ShinL",
+    "ShinL BootL",
+    "UpperL ForeL",
+    "ThighR ShinR",
+    "ShinR BootR",
+    "UpperR ForeR"
+  ]
+}
