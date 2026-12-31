@@ -83,7 +83,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   const planetMaps=surface?.world??globalMaps()
   const horizon=skyDome(scene,cam,renderer,background.uniforms,planetMaps)
   scene.environment=environment(renderer)
-  let lost=false,disposed=false,loaded=false,receiverState=''
+  let lost=false,disposed=false,loaded=false,receiverState='',railState=''
   const map=lightMap(false,surface?.createCanvas)
   const sat=createStation()
   const fleet=finale(scene,sat,map,()=>kite?.swarm)
@@ -180,12 +180,34 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
       if(!disposed){console.error(error);receiver('failed')}
     })
   }
+  // Roof inspection is optional. The studio surface keeps the eager path;
+  // browser visitors fetch it only when entering a roof inspection.
+  function railStatus(status){
+    railState=status
+    onDisplay?.('rail-'+status)
+  }
+  function acquireRail(retry=false){
+    if(surface||!flagship||disposed||rooftop||railState==='loading'||railState==='failed'&&!retry)return
+    railStatus('loading')
+    load('rail').then(asset=>{
+      if(disposed)return
+      const roof=railRig(flagship,asset,horizon.uniforms)
+      if(!roof)throw Error('Roof inspection model is incomplete')
+      prepareSelection(roof.batches)
+      rooftop=flagship.roof=roof
+      if(read().roof&&!lost)fit(true)
+      railStatus('ready')
+    }).catch(error=>{
+      if(!disposed){console.error(error);railStatus('failed')}
+    })
+  }
   let placing=false,receiverLayout,heldPort=-1
   const lastPort=vec()
   const boresight=vec()
   function fit(instant=false){
     const d=read(),m=mobile(),home=d.view==='home',tour=d.view==='tour',isMap=d.view==='map'
     if(!surface&&flagship&&!echo&&(d.preview?.arc||d.echo||d.kite&&!navigator.connection?.saveData))acquireReceiver()
+    if(d.roof&&!rooftop)acquireRail()
     const sunrise=d.view==='sunrise'||!!d.berth?.film
     const noHud=d.exhibit||home||tour||photo||d.view==='film'||sunrise||!!d.preview||surface?.clean
     const slim=h<=550&&w>h
@@ -1006,7 +1028,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     surface?surface.plates?.polyimide:echoTexture('polyimide').catch(()=>null),
     load('closed').catch(()=>null),load('flock').catch(()=>null),load('crosslink').catch(()=>null),load('vernier').catch(()=>null),load('limen').catch(()=>null),load('tern').catch(()=>null),load('palisade').catch(()=>null),
     surface?surface.plates?.ceramic:echoTexture('ceramic').catch(()=>null),
-    load('cupola').catch(()=>null),load('gantry').catch(()=>null),load('seed').catch(()=>null),load('rail').catch(()=>null),load('eva').catch(()=>null)
+    load('cupola').catch(()=>null),load('gantry').catch(()=>null),load('seed').catch(()=>null),surface?load('rail').catch(()=>null):null,load('eva').catch(()=>null)
   ]).then(([a,r,hero,frame,unit,cold,loop,tapes,coupler,scope,swarm,terminal,sheet,closed,flock,heads,bearing,limen,visitor,hoses,ceramic,skiff,crane,grain,rover,suit])=>{
     if(disposed)return
     cabin=cupolaRig(scene,skiff,surface?.createCanvas)
@@ -1044,7 +1066,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     loaded=true
     ready(true)
   }).catch(error=>{if(!disposed){console.error(error);ready(false)}})
-  return {fit,render,resize,lens,dispose,focusAt,preset,retryReceiver:()=>acquireReceiver(true),
+  return {fit,render,resize,lens,dispose,focusAt,preset,retryReceiver:()=>acquireReceiver(true),retryRail:()=>acquireRail(true),
     unavailable:()=>lost||disposed||renderer.getContext().isContextLost(),
     photo(v){
       if(printing)printing.cancel=true

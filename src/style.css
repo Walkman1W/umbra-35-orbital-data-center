@@ -1455,3 +1455,9 @@ dialog[data-type=vault]{width:min(492px,94vw)}
  .dawnButtons button{letter-spacing:0;font-size:clamp(10px,2.94vw,12px);padding-inline:0}
  .dawnButtons button:nth-child(2),.dawnButtons button:nth-child(3),.dawnButtons button:nth-child(4),.dawnButtons button:nth-child(5){letter-spacing:-.04em}
 }
+
+#railStatus{position:absolute;inset:0;z-index:14;display:grid;place-content:center;text-align:center;background:#020611f0;padding:24px;gap:12px}
+#railStatus h2{font-size:clamp(19px,3vw,31px)}
+#railStatus p{max-width:400px;margin:auto}
+#railStatus .railActions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+#railStatus .railActions button{border:1px solid var(--edge);min-width:115px}

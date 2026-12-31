@@ -302,7 +302,21 @@ function hud(){
   update('console',ui.panel())
   update('telemetry',ui.telemetryLabel())
 }
+function railWaiting(){
+  return (u.railAsset==='loading'||u.railAsset==='failed')&&
+    (u.view==='gantry'&&!!u.hoist?.roof||u.view==='exhibit'&&!!u.plate?.roof)
+}
+function railOverlay(){
+  const box=$('railStatus')
+  if(!box)return
+  const waiting=railWaiting()
+  box.hidden=!waiting
+  if(!waiting)return
+  const failed=u.railAsset==='failed'
+  update('railStatus','<h2>'+t(failed?'巡检模型加载失败':'正在加载轨道巡检设备',failed?'Inspection model unavailable':'Loading roof inspection')+'</h2><p>'+t(failed?'可重试或返回主菜单。其他任务不受影响。':'正在准备巡检车和轨道。任务计时已暂停。',failed?'Retry or return to the main menu. Other missions are unaffected.':'Preparing the inspection rover and track. Mission time is paused.')+'</p><div class="railActions">'+(failed?btn('retryRail',t('重试','Retry')):'')+btn('home',t('返回主菜单','Main menu'))+'</div>')
+}
 function draw(aim=false){
+  railOverlay()
   const localeChanged=!!(u.view==='farshore'||u.dawn.kite?.link||u.dawn.kite?.relay||u.dawn.kite?.zero||u.dawn.kite?.trim||u.dawn.kite?.prime)&&document.documentElement.lang!==(p.lang==='zh'?'zh-CN':'en')
   document.documentElement.lang=p.lang==='zh'?'zh-CN':'en'
   const matChanged=(document.body.dataset.view==='exhibit')!==(u.view==='exhibit')
@@ -773,6 +787,8 @@ function act(raw,internal=false){
   if(guard.active||!raw)return
   if(u.shutter){if(raw==='cancelPhoto')scene?.cancel();return}
   const [id,key]=raw.split(':')
+  if(id==='retryRail'){scene?.retryRail?.();return}
+  if(railWaiting()&&id!=='home'&&id!=='proofBack')return
   const n=+key,la=p.launch,d=p.deploy,a=p.arm,r=p.rendezvous,l=p.live,m=p.map,y=p.yard,lab=u.lab
   const i=chapters.indexOf(u.view==='film'?'map':u.view)
   if(u.dawn.reel||u.build.film||u.view==='preview')showReelTools()
@@ -1370,6 +1386,7 @@ document.addEventListener('fullscreenchange',()=>draw())
 document.addEventListener('keydown',e=>{
  if(guard.active)return
  if(e.ctrlKey||e.metaKey||e.altKey)return
+ if(railWaiting()){if(e.key==='Escape'){e.preventDefault();act('home')}return}
  if(u.shutter){if(e.key==='Escape')act('cancelPhoto');return}
  if(e.code==='F3'){e.preventDefault();if(!e.repeat)act('stats');return}
  if(u.modal){
@@ -1578,6 +1595,7 @@ function feedSlide(a,seconds){
  else if(!s.go&&seated(s))sfx.fire('clamp')
 }
 function simulation(dt,now,realTime){
+ if(railWaiting())return
  if(u.view==='farshore')return route.tick(dt,now)
  if(u.view==='gantry')return hauler.tick(dt,now)
  if(u.view==='preview'){
@@ -1793,6 +1811,7 @@ function simulation(dt,now,realTime){
  }
 }
 function display(status){
+  if(status.startsWith('rail-')){u.railAsset=status.slice(5);last=performance.now();railOverlay();return}
   if(status.startsWith('echo-')){
     u.receiver=status.slice(5)
     if(u.view==='preview'&&u.preview.name==='arc'){
