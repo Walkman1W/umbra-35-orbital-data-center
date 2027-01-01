@@ -50,6 +50,7 @@ export function moteUI(p,u,t){
    const win=a.stage==='success',modeNow=pilots[a.mode]
    const result=phase(a)
    const heading=ended?result:t('米墨　MIMO','MIMO')
+   const switchView=a.deck?t('翼尖机位','Wingtip view'):t('舷侧机位','Deck view')
    const last=ended&&a.tape!==null,available=last||!!p.traces[a.mode]
    const review=last?t('本次回放','Replay run'):t('最佳回放','Play best')
    const job=ended?`<span class="moteMarks">${stars(a.stars)}<span>${a.count} / 3　${a.elapsed.toFixed(1)} s　Δv ${a.spent.toFixed(2)} m/s</span></span>`:`<span>${t('舱外巡检　/　02 · 04 · 06','PORT INSPECTION　/　02 · 04 · 06')}</span>`
@@ -58,7 +59,7 @@ export function moteUI(p,u,t){
    <div class="moteTop"><div class="moteBrand"><small>MOTE-07　/　${ended?t('巡检记录','FLIGHT LOG'):t('地影 35','UMBRA 35')}</small><h2>${heading}</h2>${job}${fieldClock(u.until,a.elapsed,t)}</div>
      <div class="moteTools">
        ${available?btn(last?'flightLog:last':'flightLog:best',ico('film')+'<span>'+review+'</span>','moteGhost recEntry',title(review)+' '+disabled(!u.ready)):''}
-       ${ib('pilot:deck','camera',a.deck?t('翼尖机位','Wingtip view'):t('舷侧机位','Deck view'))}
+       ${btn('pilot:deck',ico('camera')+'<span>'+switchView+'</span>','moteGhost moteView',title(switchView))}
        ${back()}
      </div>
    </div>

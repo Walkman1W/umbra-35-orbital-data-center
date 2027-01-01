@@ -43,6 +43,7 @@ import {storyFrame,applyWatch} from './until-scene.js'
 import {flightStore,chapters,init,mod} from './profile.js'
 import {bound,round,parts,geometry,armState,aligned,nextArm,launchState,burn,latch,repeatBurn,flightData,advance,telemetry,verdict,topology,networkState,sites,designStats,blueprints} from './flight.js'
 import {ico,btn,number as num} from './glyph.js'
+import {levelRoot} from './texture-levels.js'
 import {sample} from './physics.js'
 import {newSlide,strokeStep,change as setDrive,catchLoad,latchTime,seated} from './seating.js'
 import {logMessage} from './seating-ui.js'
@@ -53,7 +54,7 @@ if(window.orbitAssets){
    const root=document.documentElement.style
    root.setProperty('--daybreak','url("'+window.orbitAssets['01-daybreak.png']+'")')
    root.setProperty('--bay','url("'+window.orbitAssets['25-tidal-delta.png']+'")')
-}
+}else document.documentElement.style.setProperty('--bay-preview','url("'+levelRoot+'bay.webp")')
 const store=flightStore()
 const p=store.profile
 import {studies,poseFor,studyIndex,plateValues} from './exhibit.js'
@@ -66,7 +67,8 @@ twinGate?.addEventListener('change',()=>{
     draw()
  }
 })
-const firstPatrol=location.hash==='#mote'
+const firstDeck=location.hash==='#mimo'
+const firstPatrol=firstDeck||location.hash==='#mote'
 const firstRack=location.hash==='#rack'
 const firstLoop=location.hash==='#thermal'
 const firstSail=location.hash==='#array'
@@ -106,7 +108,7 @@ const firstFilm=startFilm(location.hash)
 let openingGrip=location.hash==='#grapple'
 let openingPage=inLog(location.hash)
 const firstStory=location.hash===storyHash
-const u={until:firstStory?journey(p.until):null,fr:newDesk(p),hoist:requestEva?spacer(p,requestEva[1]?+requestEva[1]-1:-1):requestRoof?roofSession(p,requestRoof[1]?+requestRoof[1]-1:-1):requestedSeed?nodeSession(requestedSeed[1]?+requestedSeed[1]-1:-1):firstCrane?craneSession():null,plate:null,split:50,logPage:0,preview:{time:0,play:false,clean:false,name:firstFilm||'preview'},build:dockSession(),dawn:{returnTo:null,reel:false,kite:firstWindow?cupolaSession():firstPrime?primeSession(p):firstPlate?plateSession():firstTrim?trimSession(p):firstTern?ternSession():firstLimen?limenSession():firstZero?zeroSession(p):firstVernier?vernierSession():firstRelay?relaySession(p):firstTangent?tangentSession():firstLink?linkSession(p):firstGroup?groupSession(p):firstKite?kiteSession(firstEcho):null,survey:firstSurvey?surveySession(p):null,sail:firstSail?arraySession():null,thermo:firstLoop?loopSession():null,cold:firstRack?coldSession():null,review:null,patrol:firstPatrol?mote():null,pair:null,run:null,region:0,phase:firstMeridian?.738:.805,play:false,started:false,clean:false},mode:0,pickMode:0,relay:-1,station:-1,transfer:null,film:0,view:firstStory?'until':firstShore?'farshore':firstCrane?'gantry':firstFilm?'preview':first?'sunrise':firstBerth?'berth':'home',focus:firstMeridian?'meridian':firstKite?'wide':firstEye?'imager':firstSail?'solar':firstLoop?'thermal':first?'vista':'overview',dark:false,light:0,slot:0,index:0,modal:'',ready:false,
+const u={until:firstStory?journey(p.until):null,fr:newDesk(p),hoist:requestEva?spacer(p,requestEva[1]?+requestEva[1]-1:-1):requestRoof?roofSession(p,requestRoof[1]?+requestRoof[1]-1:-1):requestedSeed?nodeSession(requestedSeed[1]?+requestedSeed[1]-1:-1):firstCrane?craneSession():null,plate:null,split:50,logPage:0,preview:{time:0,play:false,clean:false,name:firstFilm||'preview'},build:dockSession(),dawn:{returnTo:null,reel:false,kite:firstWindow?cupolaSession():firstPrime?primeSession(p):firstPlate?plateSession():firstTrim?trimSession(p):firstTern?ternSession():firstLimen?limenSession():firstZero?zeroSession(p):firstVernier?vernierSession():firstRelay?relaySession(p):firstTangent?tangentSession():firstLink?linkSession(p):firstGroup?groupSession(p):firstKite?kiteSession(firstEcho):null,survey:firstSurvey?surveySession(p):null,sail:firstSail?arraySession():null,thermo:firstLoop?loopSession():null,cold:firstRack?coldSession():null,review:null,patrol:firstPatrol?{...mote(),deck:firstDeck}:null,pair:null,run:null,region:0,phase:firstMeridian?.738:.805,play:false,started:false,clean:false},mode:0,pickMode:0,relay:-1,station:-1,transfer:null,film:0,view:firstStory?'until':firstShore?'farshore':firstCrane?'gantry':firstFilm?'preview':first?'sunrise':firstBerth?'berth':'home',focus:firstMeridian?'meridian':firstKite?'wide':firstEye?'imager':firstSail?'solar':firstLoop?'thermal':first?'vista':'overview',dark:false,light:0,slot:0,index:0,modal:'',ready:false,
   stats:false,armEye:0,ground:true,launchView:0,photo:false,photoLight:1,photoPhase:.805,lensOpen:true,result:null,stored:true,
   lab:{time:0,go:false,wings:12,load:100,panels:12}}
 const t=(zh,en)=>p.lang==='zh'?zh:en
@@ -542,7 +544,7 @@ function navigate(view,focus='overview',storySource=null){
   u.dawn.returnTo=null;u.dawn.coastReport=null;u.dawn.skiff=null;u.dawn.outside=false;u.dawn.reel=false;u.dawn.play=false;u.dawn.clean=false;u.dawn.kite=u.dawn.survey=u.dawn.sail=u.dawn.thermo=u.dawn.cold=u.dawn.run=u.dawn.pair=u.dawn.review=u.dawn.patrol=u.dawn.saved=null
   divider=null
   if(view!=='exhibit')u.plate=null
-  if(studyIndex(location.hash)>=0||inLog(location.hash)>=0||['arm','preview','sunrise','berth'].includes(view)||['#cupola','#meridian','#prime','#palisade','#trim','#tern','#limen','#zero','#vernier','#relay','#tangent','#formation','#downlink','#echo','#kite','#survey','#imager','#grapple','#flight','#inspection','#return','#sunrise','#shipyard','#mote','#rack','#thermal','#array'].includes(location.hash)){
+  if(studyIndex(location.hash)>=0||inLog(location.hash)>=0||['arm','preview','sunrise','berth'].includes(view)||['#cupola','#meridian','#prime','#palisade','#trim','#tern','#limen','#zero','#vernier','#relay','#tangent','#formation','#downlink','#echo','#kite','#survey','#imager','#grapple','#flight','#inspection','#return','#sunrise','#shipyard','#mote','#mimo','#rack','#thermal','#array'].includes(location.hash)){
     try{history.replaceState({},'',location.pathname+location.search+(view==='arm'?'#grapple':view==='sunrise'?focus==='meridian'?'#meridian':focus==='imager'?'#imager':'#sunrise':view==='berth'?'#shipyard':view==='preview'?currentFilm(u).hash:''))}catch{}
   }
   u.until=view==='until'?journey(p.until):storySource
@@ -1018,7 +1020,7 @@ function act(raw,internal=false){
       sun.patrol.deck=old?.deck??false
       if(id==='retryPatrol')commandMote(sun.patrol,'launch')
       sun.phase=motePhase(sun.patrol);u.focus='vista'
-      replaceFragment(u.until?storyHash:'#mote')
+      replaceFragment(u.until?storyHash:sun.patrol.deck?'#mimo':'#mote')
       last=performance.now();sfx.follow(null);sfx.theme('eclipse')
       draw();scene?.fit(true);return
     }
@@ -1043,6 +1045,7 @@ function act(raw,internal=false){
       if(u.view!=='sunrise'||!patrol||u.dawn.review||!u.ready)return
       const result=key==='guide'?guide(patrol):commandMote(patrol,key)
       if(!result)return
+      if(key==='deck'&&!u.until)replaceFragment(patrol.deck?'#mimo':'#mote')
       if(result==='pulse'||result==='brake'||result==='capture'){
         patrol.guide=null;recordControl(patrol,key)
       }
@@ -1950,6 +1953,8 @@ function display(status){
     $('partCount').textContent=count+' / '+total
     $('firstPass').max=Number(total)
     $('firstPass').value=Number(count)
+    const retry=$('splash').querySelector('.reloadScene')
+    for(const anim of retry?.getAnimations?.()||[])anim.currentTime=0
     if(count===total)$('flightLoading').textContent=t('准备首帧','Preparing first frame')
     return
   }
@@ -2024,10 +2029,27 @@ function startDisplay(){
     u.lens=Object.assign(scene.lens,previous)
   }catch(err){console.error(err);boot(false)}
 }
+// While assembling, only the destination can change. A selection never
+// advances the clock or commits gameplay. The last route wins at boot.
+function flightChoice(hash){
+  const row=$('bootPicks')
+  if(!row)return
+  row.hidden=!['',storyHash,'#mimo','#mote','#missions'].includes(hash)
+  $('bootChoice').textContent=t('载入后进入','Start with')
+  const labels=[t('直到日出','Until Sunrise'),t('米墨 07','MIMO 07'),t('任务选择','Missions')]
+  row.querySelectorAll('a').forEach((a,i)=>{
+    a.textContent=labels[i]
+    const href=a.getAttribute('href')
+    if(hash===href)a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
+  })
+}
 function applyRoute(){
   const hash=location.hash,page=inLog(hash)
   if(!u.ready){
     earlyRoute=hash!==bootPath
+    flightChoice(hash)
+    scene?.warmInspection?.(hash===storyHash||hash==='#mimo'||hash==='#mote')
     const reload=$('splash')?.querySelector('.reloadScene')
     reload?.setAttribute('href',location.pathname+location.search+hash)
     return
@@ -2038,12 +2060,18 @@ function applyRoute(){
     if(u.view==='exhibit')navigate('home')
     return browseLog(page)
   }
+  if(hash==='#mimo'){
+    act('dispatchMote:0',true)
+    if(u.dawn.patrol?.stage==='brief'&&!u.dawn.patrol.deck)act('pilot:deck',true)
+    return
+  }
   const allowed={[storyHash]:'until','#eva':'eva','#bolt-1':'boltRun:0','#bolt-2':'boltRun:1','#bolt-3':'boltRun:2','#rail':'rail','#scan-1':'scanRun:0','#scan-2':'scanRun:1','#scan-3':'scanRun:2','#farshore':'farshore','#farshore-1':'farStart:0','#farshore-2':'farStart:1','#farshore-3':'farStart:2','#seed':'seed','#seed-1':'seedRun:0','#seed-2':'seedRun:1','#seed-3':'seedRun:2','#gantry':'gantry','#hoist-1':'hoistJob:0','#hoist-2':'hoistJob:1','#hoist-3':'hoistJob:2','#cupola':'dispatchCupola','#meridian':'meridian','#prime':'dispatchPrime:0','#palisade':'dispatchPalisade','#trim':'dispatchTrim:0','#tern':'dispatchTern','#limen':'dispatchLimen','#zero':'dispatchZero:0','#vernier':'dispatchVernier','#relay':'dispatchRelay:0','#tangent':'dispatchTangent','#formation':'dispatchGroup','#downlink':'dispatchLink:0','#echo':'dispatchEcho','#kite':'dispatchKite','#survey':'dispatchSurvey:0','#imager':'imager','#grapple':'openArm','#mote':'dispatchMote:0','#array':'dispatchSail:0','#thermal':'dispatchLoop:0','#rack':'dispatchRack:0','#flight':'preview','#inspection':'inspection','#return':'arc','#sunrise':'sunrise','#shipyard':'berth','':'home'}
   if(Object.prototype.hasOwnProperty.call(allowed,hash))act(allowed[hash],true)
 }
 window.addEventListener('hashchange',applyRoute)
 if($('splash')){
   bootControls(true)
+  flightChoice(location.hash)
   $('flightLoading').textContent=t('载入轨道计算站','Preparing orbital station')
   const reload=$('splash').querySelector('.reloadScene')
   reload.textContent=t('重新加载','Reload')

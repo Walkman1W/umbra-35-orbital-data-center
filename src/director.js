@@ -1,4 +1,5 @@
 import {sceneLoader} from './load-scenes.js'
+import {textureLevels} from './texture-levels.js'
 import {seedShot} from './seed-shot.js'
 import {seedSky} from './seed-drive.js'
 import {seedRig} from './seed-rig.js'
@@ -82,11 +83,14 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   renderer.shadowMap.enabled=true
   renderer.shadowMap.type=T.PCFSoftShadowMap
   const scene=new T.Scene(),cam=new T.PerspectiveCamera(38,1,.21,3000)
-  const background=createEarth(scene,cam,renderer,surface?.plates)
-  const planetMaps=surface?.world??globalMaps()
+  let lost=false,disposed=false,loaded=false,receiverState='',hardware=null
+  let done=0,total=0,warmInspection=false
+  const progress=()=>{if(!disposed)onDisplay?.('station-'+(++done)+'-'+(total+(levels?.size||0)))}
+  const levels=surface||window.orbitAssets?null:textureLevels(url=>new T.TextureLoader().loadAsync(url),progress)
+  const background=createEarth(scene,cam,renderer,surface?.plates,levels)
+  const planetMaps=surface?.world??globalMaps(levels,levels&&read().quality>1)
   const horizon=skyDome(scene,cam,renderer,background.uniforms,planetMaps)
   scene.environment=environment(renderer)
-  let lost=false,disposed=false,loaded=false,receiverState='',hardware=null
   const map=lightMap(false,surface?.createCanvas)
   const sat=createStation()
   const fleet=finale(scene,sat,map,()=>kite?.swarm)
@@ -192,7 +196,9 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   function fit(instant=false){
     const d=read(),m=mobile(),home=d.view==='home',tour=d.view==='tour',isMap=d.view==='map'
     if(!surface&&flagship&&!echo&&(d.preview?.arc||d.echo||d.kite&&!navigator.connection?.saveData))acquireReceiver()
-    if(flagship&&hardware&&!hardware.request(d))return
+    // A route picked on the splash is committed by ready() below.
+    // Keep its finished robot kit through the preceding home-camera fit.
+    if(flagship&&hardware&&!hardware.request(!loaded&&warmInspection?{...d,story:true}:d))return
     const sunrise=d.view==='sunrise'||!!d.berth?.film
     const noHud=!!d.story||d.exhibit||home||tour||photo||d.view==='film'||sunrise||!!d.preview||surface?.clean
     const slim=h<=550&&w>h
@@ -1028,6 +1034,8 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     if(disposed||surface)return
     disposed=true
     hardware?.dispose()
+    levels?.dispose()
+    background.dispose()
     window.removeEventListener('resize',resize)
     canvas.removeEventListener('webglcontextlost',suspend)
     canvas.removeEventListener('webglcontextrestored',restore)
@@ -1081,13 +1089,14 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     hardware.preload(read())
   }
   const detail=name=>load(name).catch(()=>null)
-  let done=0,total=0
+  const coat=key=>surface?surface.plates?.[key]:levels?
+    levels.add(key,t=>flagship?.coating(key,t)):echoTexture(key).catch(()=>null)
   const station=(name,optional=false)=>{
     const pending=optional?detail(name):load(name)
     if(surface)return pending
     total++
     return pending.then(part=>{
-      if(!disposed)onDisplay?.('station-'+(++done)+'-'+total)
+      progress()
       return part
     })
   }
@@ -1098,9 +1107,9 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   Promise.all([
     station('arm'),station('sunrise'),station('coldplate'),station('manifold'),station('mandrel'),station('grip',true),station('tide',true),
     surface?.plates?.pacific?load('echo'):null,
-    surface?surface.plates?.polyimide:echoTexture('polyimide').catch(()=>null),
+    coat('polyimide'),
     station('closed',true),station('crosslink',true),station('vernier',true),station('palisade',true),
-    surface?surface.plates?.ceramic:echoTexture('ceramic').catch(()=>null),studio
+    coat('ceramic'),studio,levels?.ready()
   ]).then(([a,hero,cold,loop,tapes,coupler,scope,terminal,sheet,closed,heads,bearing,hoses,ceramic,kit])=>{
     if(disposed)return
     const [r,frame,unit,swarm,flock,limen,visitor,skiff,crane,grain,rover,suit,keyAsset]=kit
@@ -1135,8 +1144,14 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     fit(true)
     loaded=true
     ready(true)
+    if(levels)requestAnimationFrame(()=>{if(!disposed)levels.refine().catch(e=>console.warn(e))})
   }).catch(error=>{if(!disposed){console.error(error);ready(false)}})
   return {fit,render,resize,lens,dispose,focusAt,preset,retryReceiver:()=>acquireReceiver(true),
+    warmInspection(selected){
+      if(loaded)return
+      warmInspection=selected
+      hardware?.preload(selected?{...read(),story:true}:read())
+    },
     retryHardware:()=>hardware?.request(read(),true),
     unavailable:()=>lost||disposed||renderer.getContext().isContextLost(),
     photo(v){

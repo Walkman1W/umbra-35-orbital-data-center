@@ -3,6 +3,7 @@ import fs from 'node:fs/promises'
 import {gzipSync} from 'node:zlib'
 import {createHash} from 'node:crypto'
 import {mark} from './src/glyph.js'
+import {packLanes} from './src/model-lanes.js'
 const revision=data=>createHash('sha256').update(data).digest('hex').slice(0,14)
 const test=process.argv.includes('--preview')
 const dist=process.env.UMBRA_BUILD||'outputs/UntilSunrise'
@@ -24,8 +25,10 @@ for(const f of files)await fs.copyFile('concepts/'+f,out+'/art/'+f)
 const packed={}
 for(const file of (await fs.readdir('public/models')).filter(n=>n.endsWith('.glb')&&n!=='mote.glb').sort()){
   const bytes=await fs.readFile('public/models/'+file)
-  const path='models/'+file.slice(0,-4)+'.'+revision(bytes)+'.bin'
-  await fs.writeFile(out+'/'+path,gzipSync(bytes,{level:6}))
+  // Fingerprint U3L1 before gzip so zlib and OS headers cannot change the URL.
+  const payload=packLanes(bytes)
+  const path='models/'+file.slice(0,-4)+'.'+revision(payload)+'.bin'
+  await fs.writeFile(out+'/'+path,gzipSync(payload,{level:6}))
   packed[file.slice(0,-4)]=['./'+path,bytes.length]
 }
 await build({entryPoints:['src/main.js'],bundle:true,minify:true,format:'iife',target:'es2021',outfile:out+'/app.js',define:{__ART__:JSON.stringify(files),__MODEL_PACK__:JSON.stringify(packed)},legalComments:'eof'})

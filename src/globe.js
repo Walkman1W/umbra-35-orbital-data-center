@@ -57,9 +57,9 @@ function line(parent,points,color,opacity,dashes=false){
 export function createGlobe(scene,map,world=null,label=id=>document.getElementById(id)){
   const root=new T.Group()
   scene.add(root)
-  const tex=name=>world?.[name]?.value??new T.TextureLoader().load(asset(name,'earth/'+name+'.jpg'),m=>{m.wrapS=T.RepeatWrapping;m.anisotropy=4})
+  const tex=name=>world?.[name]??{value:new T.TextureLoader().load(asset(name,'earth/'+name+'.jpg'),m=>{m.wrapS=T.RepeatWrapping;m.anisotropy=4})}
   const planet=new T.Mesh(new T.SphereGeometry(radius,128,72),new T.ShaderMaterial({
-    uniforms:{atlas:{value:tex('world')},lights:{value:tex('lights')},u:{value:0}},
+    uniforms:{atlas:tex('world'),lights:tex('lights'),u:{value:0}},
     vertexShader:worldVertex,fragmentShader:worldFragment,toneMapped:false
   }))
   planet.rotation.y=-Math.PI*1.09

@@ -734,22 +734,27 @@ export function firstLight(scene,src,equipment,texture,earth,makeCanvas,coupler=
   terminal.name='Tangent · de-rotated optical frame'
   root.add(terminal)
   const shaders={atWork:{value:0},carriage:{value:-9999},readState:{value:1},inspection:{value:0},transmission:{value:0},emergency:{value:new T.Vector4(1,1,1,1)},lightRatio:{value:1},sunVector:{value:vec(1,1,-1).normalize()}}
-  if(sheet){
-    sheet.wrapT=T.RepeatWrapping
-    sheet.anisotropy=4
-    sheet.colorSpace=T.NoColorSpace
-    sheet.needsUpdate=true
+  shaders.wearMap={value:null}
+  shaders.plateDetail={value:0}
+  shaders.polyimide={value:null}
+  shaders.filterFilm={value:-1}
+  function coating(key,t){
+    if(!t)return
+    t.wrapT=T.RepeatWrapping
+    t.anisotropy=4
+    t.colorSpace=T.NoColorSpace
+    if(key==='ceramic'){
+      t.wrapS=T.RepeatWrapping
+      shaders.wearMap.value=t
+      shaders.plateDetail.value=1
+    }else{
+      shaders.polyimide.value=t
+      shaders.filterFilm.value=1
+    }
+    t.needsUpdate=true
   }
-  if(ceramic){
-    ceramic.wrapS=ceramic.wrapT=T.RepeatWrapping
-    ceramic.anisotropy=4
-    ceramic.colorSpace=T.NoColorSpace
-    ceramic.needsUpdate=true
-  }
-  shaders.wearMap={value:ceramic}
-  shaders.plateDetail={value:ceramic?1:0}
-  shaders.polyimide={value:sheet}
-  shaders.filterFilm={value:sheet?1:-1}
+  coating('polyimide',sheet)
+  coating('ceramic',ceramic)
   const material=hullMaterial(shaders)
   const groups={}
   for(const n of src.children.slice()){
@@ -895,5 +900,5 @@ export function firstLight(scene,src,equipment,texture,earth,makeCanvas,coupler=
     }
     return true
   }
-  return {root,adjust,batches,grip,aft,terminal,jacket:shaders.filterFilm}
+  return {root,adjust,batches,grip,aft,terminal,jacket:shaders.filterFilm,coating}
 }

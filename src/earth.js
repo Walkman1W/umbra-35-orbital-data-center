@@ -185,7 +185,7 @@ const fragment = /* glsl */`
   }
 `;
 
-export function createEarth(scene, camera, renderer, plates=null) {
+export function createEarth(scene, camera, renderer, plates=null, levels=null) {
   const uniforms = {
     surfaceMap: {value:null}, cityMap: {value:null}, weatherMap: {value:null},
     ready: {value:new THREE.Vector3()}, drift: {value:new THREE.Vector2()},
@@ -219,6 +219,7 @@ export function createEarth(scene, camera, renderer, plates=null) {
       loaded[i] = true;
     }
     if(plates?.[name]){install(plates[name]);return plates[name]}
+    if(levels){levels.add(name,install);return null}
     return loader.load(window.orbitAssets?.[name]||'./earth/'+name+'.jpg',install,undefined,()=>{loaded[i]=false})
   });
 
@@ -252,7 +253,7 @@ export function createEarth(scene, camera, renderer, plates=null) {
     scene.remove(sky);
     geometry.dispose();
     material.dispose();
-    textures.forEach(texture=>texture.dispose());
+    textures.forEach(texture=>texture?.dispose());
   };
   return update;
 }

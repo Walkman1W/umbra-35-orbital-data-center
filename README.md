@@ -1,6 +1,6 @@
 # UMBRA 35 · Until Sunrise
 
-**[Play in your browser](https://umbra.agentsignals.ai/#until-sunrise)**　·　[Fly MIMO](https://umbra.agentsignals.ai/#mote)　·　[All missions](https://umbra.agentsignals.ai/#missions)　·　[Astra Games](https://astra-games.ycombinator.com/g/umbra-35-2p4)
+**[Play in your browser](https://umbra.agentsignals.ai/#until-sunrise)**　·　[Fly MIMO](https://umbra.agentsignals.ai/#mimo)　·　[All missions](https://umbra.agentsignals.ai/#missions)　·　[Astra Games](https://astra-games.ycombinator.com/g/umbra-35-2p4)
 
 [![UMBRA 35 in low Earth orbit, with MIMO on the service deck](public/share.jpg)](https://umbra.agentsignals.ai/)
 
@@ -20,7 +20,7 @@ Use the on-screen controls or a keyboard. English and 中文 are built in. Progr
 | Take another shift | What to try |
 | --- | --- |
 | [Launch and assembly](https://umbra.agentsignals.ai/#missions) | Fly the ascent, rendezvous, set wing angles, seat payloads and route a constellation. |
-| [MIMO on deck](https://umbra.agentsignals.ai/#mote) | Switch to Deck view before launch. Watch all four arms stow for charging. Use arrows to fly, Space to brake, G to guide, R to capture and V to change camera. |
+| [MIMO on deck](https://umbra.agentsignals.ai/#mimo) | Watch all four arms stow for charging. Use arrows to fly, Space to brake, G to guide, R to capture and V to change camera. |
 | [Shipyard](https://umbra.agentsignals.ai/#build) and [Dispatch](https://umbra.agentsignals.ai/#dispatch) | Fit a hull, test it under load and take a shift on the station you built. |
 | [Orbital dawn](https://umbra.agentsignals.ai/#sunrise) | Rotate and zoom the station. Press C for a camera pass and H to hide the UI. |
 
@@ -45,13 +45,13 @@ node serve.mjs
 
 Open [localhost](http://127.0.0.1:4535/). The static site is in `outputs/UntilSunrise/play/`. The self-contained edition is `outputs/UntilSunrise/UMBRA-35-Flight.html`. Use `node serve.mjs --offline` on port 4537 to try it over localhost. The single file includes the full art book and models and needs more memory at startup.
 
-For a smaller web-only build, run `node pack.mjs --preview` and `node serve.mjs --preview`. This serves `work/preview/` on port 4536. Serve model `.bin` files as ordinary binary data. The game inflates these files itself.
+For a smaller web-only build, run `node pack.mjs --preview` and `node serve.mjs --preview`. This serves `work/preview/` on port 4536. Serve model `.bin` files as ordinary binary data. The game inflates these files and restores the original vertex and index order in memory. The [technical notes](docs/BUILD-NOTES.md) describe this lossless transport format and the temporary texture levels.
 
 ## 地影 35 · 直到日出
 
 澜湾涨水了。两片太阳翼离线，救援队还在等地图。你有一圈轨道时间，最后 35 分钟全靠电池。先展开计算站，选择备用设备，调度算力和散热，再趁地面站过境下传地图。最后陪米墨走出舱外，巡检三个接口，复核 03B 锁扣。
 
-[直接进入主线](https://umbra.agentsignals.ai/#until-sunrise)　·　[米墨舷侧机位与巡检](https://umbra.agentsignals.ai/#mote)　·　[飞行手册](docs/GAME.md)　·　[计算依据](docs/PHYSICS.md)
+[直接进入主线](https://umbra.agentsignals.ai/#until-sunrise)　·　[米墨舷侧机位与巡检](https://umbra.agentsignals.ai/#mimo)　·　[飞行手册](docs/GAME.md)　·　[计算依据](docs/PHYSICS.md)
 
 首页右上角可切换中文。首次进入可跳过片头。复盘会显示还能改变结果的决策点。任务成功后，可下载带有本次电量曲线和扭矩记录的飞行卡。
 

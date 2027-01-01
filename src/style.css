@@ -41,7 +41,7 @@ b,strong{font-weight:700}
 .bootMeter progress::-webkit-progress-bar{background:transparent}
 .bootMeter progress::-webkit-progress-value{background:linear-gradient(90deg,#de8342,#ffe0b2);box-shadow:0 0 20px #fea565ad;transition:width .18s}
 .bootMeter progress::-moz-progress-bar{background:var(--orange)}
-.reloadScene{position:absolute;bottom:calc(100% + 14px);padding:9px 14px;background:#040e1de6;border:1px solid #fcb67c87;color:#ffca9c;text-decoration:none;border-radius:5px;animation:lateLink .01s 15s both}
+.reloadScene{position:absolute;bottom:calc(100% + 98px);right:0;padding:9px 14px;background:#040e1de6;border:1px solid #fcb67c87;color:#ffca9c;text-decoration:none;border-radius:5px;animation:lateLink .01s 15s both}
 @keyframes lateLink{from{visibility:hidden}to{visibility:visible}}
 @media (max-aspect-ratio:13/10){
  #splash .bootPhoto{object-position:72% center}
@@ -55,6 +55,25 @@ b,strong{font-weight:700}
 @media (min-aspect-ratio:2/1){
  #splash .bootPhoto{object-fit:contain;object-position:90% center}
 }
+#bootPicks{position:absolute;bottom:calc(max(7%,env(safe-area-inset-bottom)) + 64px);left:var(--rim);display:grid;grid-template-columns:repeat(3,auto);gap:6px;font-size:clamp(13px,1vw,17px);animation:lateLink .01s .72s both}
+#bootPicks span{grid-column:1/-1;text-shadow:0 1px 4px #000;letter-spacing:.12em;text-transform:uppercase;font:500 11px var(--mono);color:#d3dfed}
+#bootPicks a{display:grid;place-items:center;padding:0 1.2em;height:44px;border-radius:5px;border:1px solid #a5c9ec66;text-decoration:none;color:#f3f8ff;background:#041222e8}
+#bootPicks a:hover,#bootPicks a:focus-visible{border-color:var(--orange)}
+#bootPicks a[aria-current]{background:#ffb981;color:#101a29;border-color:transparent;font-weight:700}
+#bootPicks:focus-within{animation:none}
+.bootMeter progress:indeterminate{background:linear-gradient(90deg,#adcdf52e,#ffb572,#adcdf52e) 0% / 240% 100%;animation:bootSignal 2s ease-in-out infinite alternate}
+@keyframes bootSignal{to{background-position:100%}}
+@media(max-width:490px){
+ #bootPicks{right:var(--rim);bottom:calc(max(7%,env(safe-area-inset-bottom)) + 57px);gap:5px;font-size:clamp(12px,3.42vw,15px)}
+ #bootPicks a{padding:0 4px}
+ .reloadScene{bottom:calc(100% + 105px)}
+}
+@media(max-height:460px) and (orientation:landscape){
+ #bootPicks{bottom:calc(max(7%,env(safe-area-inset-bottom)) + 43px);gap:4px;font-size:12px}
+ #bootPicks a{height:36px;padding:0 10px}
+ .reloadScene{bottom:calc(100% + 15px)}
+}
+@media(prefers-reduced-motion:reduce){.bootMeter progress:indeterminate{animation:none}}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes arrive{from{opacity:.08;transform:translateY(8px)}to{opacity:1;transform:none}}
 #veil,#labels,#nav,#foot,#content,#modeltools,#telemetry{pointer-events:none}

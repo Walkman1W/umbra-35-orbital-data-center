@@ -1,3 +1,4 @@
+import {unpackLanes} from './model-lanes.js'
 // A normal GLB stays alongside each pre-compressed copy. A static server
 // needs no encoding rules. A v2 header check also catches HTML fallbacks.
 function valid(bytes,size){
@@ -21,7 +22,7 @@ export async function requestModel(file,pack,get=fetch){
      if(zipped.ok&&zipped.body){
        const body=zipped.body.pipeThrough(new DecompressionStream('gzip'))
        const next=await new Response(body).arrayBuffer()
-       if(valid(next,pack[1]))return next
+       if(next.byteLength===pack[1]&&valid(unpackLanes(next),pack[1]))return next
      }
    }catch{/* Older browsers and incomplete static mirrors can still use the original. */}
  }

@@ -1,6 +1,6 @@
 # Building UMBRA 35
 
-[Play Until Sunrise](https://umbra.agentsignals.ai/#until-sunrise) · [Try the inspection](https://umbra.agentsignals.ai/#mote) · [Open the flight manual](GAME.md)
+[Play Until Sunrise](https://umbra.agentsignals.ai/#until-sunrise) · [Try the inspection](https://umbra.agentsignals.ai/#mimo) · [Open the flight manual](GAME.md)
 
 ## Three moments to watch
 
@@ -42,6 +42,14 @@ The team used OpenAI tools for design studies, programming and iteration, Blende
 ### A test for honest feedback
 
 > Lock a port with too little time left to finish its turn. Stop exactly on the timeout. Verify the clamps can be closed while the inspection remains incomplete. Try a replay, a camera switch and a reload. None may grant credit. Then finish one complete motion and check that the counter advances exactly once. Repeat for the torque tool with the motor still coasting.
+
+## Serving the first orbit
+
+A visitor can pick a route while the station loads. Choosing [MIMO](https://umbra.agentsignals.ai/#mimo) reserves the four-arm rig for the service deck without starting a timed run. The original [wingtip view](https://umbra.agentsignals.ai/#mote) remains available.
+
+**Model transport.** [The packer](../src/model-lanes.js) keeps offsets and JSON intact. It groups the bytes in the same position of successive vertices or indices, then stores differences modulo 256 in bounded blocks. The versioned payload determines the cache key before gzip. The browser inverts the transform in place. The original GLB stays available for direct use, old browsers and incomplete downloads. [Round-trip tests](../tests/model-lanes.test.mjs) compare reconstructed bytes against each of 25 source models.
+
+**Surfaces.** The first frame uses smaller texture levels for most maps. It retains the original regional weather field because that image also determines the shape of the shadows. On the highest setting a 1536-pixel version of the cloud layers is present from the first frame. [The loader](../src/texture-levels.js) replaces textures as full-resolution images arrive, with at most two upgrades in progress. A failed upgrade leaves the working map in place. The single file uses embedded originals directly. The [level builder](../tools/flight-levels.mjs) can reproduce these preview sizes using FFmpeg.
 
 ## What is modeled
 

@@ -25,10 +25,16 @@
 </head>
 <body data-view="home">
 <div id="space"><div id="backup"></div></div><div id="veil"></div>
-<div id="splash" role="status" aria-labelledby="flightLoading">
+<div id="splash">
   <img class="bootPhoto" src="./first-light.webp" alt="" fetchpriority="high">
   <div class="bootType"><!--wordmark--><strong>UNTIL SUNRISE</strong></div>
-  <div class="bootMeter">
+  <nav id="bootPicks" aria-labelledby="bootChoice">
+    <span id="bootChoice">Start with</span>
+    <a href="#until-sunrise">Until Sunrise</a>
+    <a href="#mimo">MIMO 07</a>
+    <a href="#missions">Missions</a>
+  </nav>
+  <div class="bootMeter" role="status" aria-labelledby="flightLoading">
     <div><span id="flightLoading">Preparing orbital station</span><span id="partCount">U–35</span></div>
     <progress id="firstPass" aria-labelledby="flightLoading"></progress>
     <a class="reloadScene" href="">Reload</a>

@@ -34,11 +34,16 @@ export function sunlight(frame,angle,d,target=vec()){
   return target.copy(frame.north).multiplyScalar(Math.cos(angle)*Math.cos(pitch))
     .addScaledVector(frame.east,Math.sin(angle)*Math.cos(pitch)).addScaledVector(frame.up,Math.sin(pitch)).normalize()
 }
-export const globalMaps=()=>{
-  const map=name=>({value:new T.TextureLoader().load(asset(name,'earth/'+name+'.jpg'),t=>{
-    t.wrapS=T.RepeatWrapping;t.anisotropy=4
-  })})
+export const globalMaps=(levels=null,cinema=false)=>{
+  const map=name=>{
+    const slot={value:null}
+    const install=t=>{t.wrapS=T.RepeatWrapping;t.anisotropy=4;slot.value=t}
+    if(levels&&name!=='strata')levels.add(name,install)
+    else slot.value=new T.TextureLoader().load(asset(name,'earth/'+name+'.jpg'),install)
+    return slot
+  }
   const strata={value:null}
+  if(levels&&cinema)levels.add('strata',t=>{t.wrapS=T.RepeatWrapping;t.anisotropy=4;strata.value=t})
   return {world:map('world'),lights:map('lights'),clouds:map('clouds'),strata,
     requestStrata(){if(!strata.value)strata.value=map('strata').value}}
 }

@@ -299,7 +299,7 @@
 .usSignal>div{display:flex;align-items:center;justify-content:space-between;gap:.4em;padding:10px 12px;background:#071824}
 .usSignal b{font-weight:500}
 .usSignal span{color:var(--accent);font-size:.94em}
-.usSignal svg{display:block;width:100%;background:linear-gradient(#06253665,#08233256,#03121dbd),var(--estuary) center/cover;stroke:var(--accent);fill:none;stroke-width:1.5}
+.usSignal svg{display:block;width:100%;background:linear-gradient(#06253665,#08233256,#03121dbd),var(--bay-preview,var(--estuary)) center/cover;stroke:var(--accent);fill:none;stroke-width:1.5}
 .usSignal .grid{stroke:#b4ebff40;stroke-width:.75}
 .usSignal .zone{stroke-dasharray:4 3;fill:#ff932432;stroke-width:1}
 .usSignal .center{fill:var(--accent)}

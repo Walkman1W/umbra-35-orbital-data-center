@@ -14,7 +14,7 @@ function harness(fetch=async n=>n){
 test('menu, deep links and films request only the rigs their real frames use',async()=>{
  const robot=['mimo','mimokey'],flight=['aurora','limen','tern'],yard=['keel','gantry'],relay=['kite','flock']
  for(const [start,files] of [
-   ['',[]],['#sunrise',[]],['#until-sunrise',robot],['#mote',robot],['#inspection',robot],
+   ['',[]],['#sunrise',[]],['#until-sunrise',robot],['#mote',robot],['#mimo',robot],['#inspection',robot],
    ['#eva',['eva']],['#bolt-1',['eva']],['#rail',['rail']],['#scan-1',['rail']],
    ['#cupola',['cupola']],['#seed-1',['seed']],['#gantry',yard],['#shipyard',yard],['#farshore-1',yard],
    ['#kite',relay],['#formation',relay],['#return',relay],['#tern',flight],['#limen',flight],
@@ -200,4 +200,37 @@ test('retry is available only on a 3D boot failure',()=>{
  assert.ok(s.actions().includes('reload3D'))
  s.reconnect(true)
  assert.ok(!s.actions().includes('reload3D'))
+})
+
+test('MIMO deck link arrives before launch, keeps charging separate from timed inspection and leaves the old view intact',()=>{
+  for(const start of ['#mimo','#mote']){
+    const u=testRig({start})
+    assert.equal(u.inspect().mote.deck,start==='#mimo')
+    u.advance(21)
+    assert.equal(u.inspect().mote.stage,'brief')
+    assert.equal(u.inspect().mote.count,0)
+    assert.equal(u.inspect().mote.elapsed,0)
+    u.press('pilot:deck')
+    assert.equal(u.location.hash,start==='#mimo'?'#mote':'#mimo')
+    u.press('pilot:launch')
+    u.advance(.4)
+    assert.equal(u.inspect().mote.stage,'flight')
+    assert.ok(u.inspect().mote.elapsed>0)
+    assert.deepEqual(u.errors,[])
+  }
+})
+test('a visitor may pick a destination during first load without issuing a flight command',()=>{
+  for(const start of ['','#mote','#until-sunrise','#missions']){
+    const u=testRig({start,deferReady:true})
+    u.route('#mimo')
+    assert.equal(u.get('bootPicks').querySelector('[aria-current]').getAttribute('href'),'#mimo')
+    u.advance(13)
+    u.key('Space')
+    u.reconnect(true)
+    assert.equal(u.inspect().mote.deck,true,start)
+    assert.equal(u.inspect().mote.stage,'brief')
+    assert.equal(u.location.hash,'#mimo')
+    assert.ok(!u.get('modal').open)
+    assert.deepEqual(u.errors,[])
+  }
 })
