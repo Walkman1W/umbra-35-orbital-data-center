@@ -148,7 +148,7 @@ test('the optics lens, bilingual relay, event clock, photo controls and final co
    assert.ok(label.includes(n+' / '+(15+subjects.length)+' '+title),label)
  }
  const subjects=['Optical relay deck','Coastal flame trench','Orbital shipyard','Transfer tug',
-    'Mote inspection craft','Liquid-cooled drawers','Solar mandrel','Grapple wrist','Estuary imager',
+    'MIMO inspection craft','Liquid-cooled drawers','Solar mandrel','Grapple wrist','Estuary imager',
     'Lan Bay','Kite relay','Echo receiver','Blanket and harness','Procession','Crosslink terminal','Vernier bearing','Limen docking collar','Tern freighter','Palisade · Service panel 07','Meridian · Coast lights','Cupola · Pilot seat','Far Shore · Gantry','Seed · Edge node','Roof inspection · R-35','Spacewalk · EVA']
  subjects.forEach((title,i)=>{
     if(i)press(i===2?'artPick:17':'artStep:1')

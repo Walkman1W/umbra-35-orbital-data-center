@@ -197,7 +197,7 @@ function decision(f,t){
    reset:t('其余完成的步骤保持不变。','Earlier checkpoints stay.'),
    guide:t('将替换当前操作记录。这一步计一星。','Replaces the current commands. Earn one star for this step.'),
    return:t('保留当前设备，但需要重新复压和运行。','The hardware stays. Repeat pressure and orbit tests.')}[f.question]
- return `<div class="fsDim"><section role="alertdialog" aria-label="${label}" class="fsAsk"><h2>${label}</h2>${msg(sub)}${bar(btn('farCancel',t('取消','Cancel')),command('farConfirm',t('确认','Confirm')))}</section></div>`
+ return `<div class="fsDim"><section role="alertdialog" aria-modal="true" aria-label="${label}" class="fsAsk"><h2>${label}</h2>${msg(sub)}${bar(btn('farCancel',t('取消','Cancel')),command('farConfirm',t('确认','Confirm')))}</section></div>`
 }
 export function farLabels(f,p,t){
  if(f?.r?.stage!=='link'||f.clean||f.question)return ''

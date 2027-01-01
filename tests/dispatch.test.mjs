@@ -172,3 +172,20 @@ test('fresh computation can be shed and all 30 turns have at least one valid all
     }
   }
 })
+
+test('reinstalling an identical certified hull is free of side effects, but v2 ledgers keep earlier charges',()=>{
+ const s=dispatchState(0)
+ balanced(s)
+ assert.ok(commit(s))
+ const kit={contract:0,wings:4,fins:3,racks:['solar','solar','solar'],it:80}
+ assert.ok(invest(s,kit,0))
+ const clone=JSON.parse(JSON.stringify(s))
+ assert.equal(invest(s,JSON.parse(JSON.stringify(kit)),0),false)
+ assert.deepEqual(s,clone)
+ const old=store({...s,pending:[...s.pending,{k:kit,i:0}]})
+ assert.equal(old.supply,s.supply-4)
+ assert.equal(old.pending.length,2)
+ assert.ok(invest(s,{...kit,wings:6,racks:['solar','','']},0))
+ assert.equal(s.supply,old.supply)
+ assert.equal(s.kits[0].wings,6)
+})

@@ -1,8 +1,11 @@
+import {sightTarget} from './mimo-driver.js'
+import {fieldClock} from './until-ui.js'
+import {windowSec} from './until.js'
 import {btn,ib,ico,pad,stars} from './glyph.js'
 import {bound,rad} from './flight.js'
 import {vec} from './rig.js'
 import {railGate} from './rail-shots.js'
-import {evaShot,evaNames} from './eva-shots.js'
+import {evaShot,evaNames,toolNames} from './eva-shots.js'
 import {boltAt,evaToWorld} from './eva-drive.js'
 import {boltJobs,boltPass,hitWindow,predictStop,readyBolt,handMotion} from './bolt-ops.js'
 import {suitCamera} from './bolt-actions.js'
@@ -21,9 +24,9 @@ export function boltTasks(p,t){
 export function boltPoint(k,s,w,h,eye){
  const gate=railGate(w,h)
  const command=handMotion(s)
- const {pos,look,fov}=evaShot({camera:eye,live:true,command,steady:true},w/h,false,w,h)
+ const {pos,look,fov}=evaShot({camera:eye,mimo:!!k.until,live:true,command,steady:true},w/h,false,w,h)
  const forward=look.clone().sub(pos).normalize(),right=forward.clone().cross(vec(0,1,0)).normalize(),up=right.clone().cross(forward)
- const rel=evaToWorld(boltAt(boltPass(s).row)).sub(pos)
+ const rel=(k.until?sightTarget.clone():evaToWorld(boltAt(boltPass(s).row))).sub(pos)
  const mag=h*.5/Math.tan(fov*rad/2)/rel.dot(forward)
  return {x:w*.5+gate.x+mag*rel.dot(right),y:h*.5+gate.y-mag*rel.dot(up)}
 }
@@ -46,11 +49,10 @@ function hint(s,t){
  if(s.stage==='slip')return s.reason==='heat'?t('温度保护。等工具冷却后重试。','Heat limit. Wait for the driver to cool.'):t('超过上限。离合正在回退，稍后再试。','Overshoot. Let the clutch unwind and try again.')
  if(s.stage==='coast')return t('电源已切断，等余转停下。','Power off. Waiting for the shaft to stop.')
  if(s.stage==='release')return t('扭矩合格。工具正在退出。','Torque accepted. Retracting the driver.')
- if(!s.go&&s.events.length)return t('作业暂停。点继续或按回车恢复。','Paused. Tap Resume or press Enter.')
  if(s.power&&hitWindow(s))return t('菱形已进框，现在停机！','Diamond in band. Stop now!')
  if(s.power&&predictStop(s)>boltPass(s).high)return t('预计过量，等待离合保护。','Over limit. The clutch will release.')
  if(s.power)return t('菱形预报停机后的扭矩。进入蓝框时按空格。','The diamond predicts final torque. Stop inside the band.')
- if(s.hint&&s.reason==='low')return t('扭矩偏低。再点一次启动，短按补拧。','Below target. Start again for a short pull.')
+ if(s.reason==='low'&&s.retries)return t('扭矩偏低。再点一次启动，短按补拧。','Below target. Start again for a short pull.')
  return t('按空格启动。菱形进蓝框时再按一次停机。','Space to start. Tap again when the diamond enters the band.')
 }
 function offset(s,t,manual){
@@ -70,36 +72,38 @@ function measure(s,t){
 }
 function finish(p,k,t){
  const s=k.task,best=p.bolts[s.mode]
- return `<div class="rvResult"><div>${k.tape?t('最佳回放','Best run'):t('扭矩复核通过','Torque verified')}　${stars(s.mark)}</div>
+ return `<div class="rvResult"><div>${k.tape?k.localRun?t('本次回放','Run replay'):t('最佳回放','Best run'):t('扭矩复核通过','Torque verified')}　${stars(s.mark)}</div>
    <b>${s.logs.map(a=>f(a.torque,2)).join(' · ')} N·m</b>
    <div>${t('用时 / 最佳','Time / best')} <b>${f(s.tick/60,2)} / ${f((best?.tick||s.tick)/60,2)} s</b></div>
    <div>${t('补拧 / 失误','Top-ups / faults')} <b>${s.retries} / ${s.errors}</b></div></div>
-   <div class="gcHint">${s.auto?t('已用辅助。试试手动控制工具。','Assisted run. Try the driver manually.'):s.mark===3?t('作业合格。带着检修记录去检查冷板。','Locks verified. Inspect the cold plate next.'):t('限时内零失误、最多补拧一次可获三星。','For three stars beat par with no faults and up to one top-up.')}</div>
+   <div class="gcHint">${k.until&&k.tape?t('仅供回看。任务进度和剩余电量保持不变。','Replay only. Mission time and charge are unchanged.'):k.until?t('锁扣复核完成。返回查看站内状态。','Latch verified. Return to check station telemetry.'):s.auto?t('已用辅助。试试手动控制工具。','Assisted run. Try the driver manually.'):s.mark===3?t('作业合格。带着检修记录去检查冷板。','Locks verified. Inspect the cold plate next.'):t('限时内零失误、最多补拧一次可获三星。','For three stars beat par with no faults and up to one top-up.')}</div>
    <div class="gcActions">${ib('boltRetry','reset',t('重试','Retry'))}
-    ${k.tape?btn('boltExit',t('退出回放','End replay')):btn('boltTape',ico('play')+t('回放','Replay'))}${btn('boltNext',t('下一单','Next job')+ico('arrow'),'primary')}</div>
-   ${btn('dispatchRack:0',t('检修冷板','Inspect cold plate')+ico('arrow'),'rvOnward')}`
+    ${k.tape?btn('boltExit',t('退出回放','End replay')):btn('boltTape',ico('play')+t('回放','Replay'))}${k.until?k.tape?'':btn('boltNext',t('继续','Continue')+ico('arrow'),'primary'):btn('boltNext',t('下一单','Next job')+ico('arrow'),'primary')}</div>
+   ${k.until?'':btn('dispatchRack:0',t('检修冷板','Inspect cold plate')+ico('arrow'),'rvOnward')}`
 }
 export function boltUI(p,k,t){
  const s=k.task,j=boltJobs[s.mode],eye=suitCamera(k,p.reduce)
  const manual=!s.auto&&!k.tape,ready=readyBolt(s),stop=s.power&&hitWindow(s)
- const head=`<div class="gcHeading">${ib('hoistBack','back',t('返回','Back'))}<h2>${names(t)[s.mode]}</h2>
-   <span>EVA / ${pad(s.mode+1)}</span>${btn('hoistEyes',ico('camera')+'<small>'+pad(eye+1)+'</small>','gcCam','aria-label="'+t('机位和工单','Views and jobs')+'"')}</div>`
+ const head=`<div class="gcHeading">${ib('hoistBack','back',t('返回','Back'))}<h2>${k.until?t('锁扣','Latch')+' 03B':names(t)[s.mode]}</h2>
+   ${k.until&&!k.tape?fieldClock(k.until,s.reason==='dawn'?windowSec:s.tick/60,t):`<span>${k.until?'REC · 03B':'EVA / '+pad(s.mode+1)}</span>`}${btn('hoistEyes',ico('camera')+'<small>'+pad(eye+1)+'</small>','gcCam','aria-label="'+t('机位和工单','Views and jobs')+'"')}</div>`
  const shelf=k.menu?`<div class="gcLiveMenu">
-     <div class="gcShelf"><span>EVA · 03</span>${ib('hoistEyes','close',t('关闭','Close'))}</div>
-     <div class="gcMenu">${[t('跟拍','Auto'),...evaNames.map(row=>t(...row))].map((v,i)=>btn('boltEye:'+i,v,i===k.eye?'active':'')).join('')}</div>
-     <div class="gcJobs">${boltTasks(p,t)}${p.bolts[s.mode]&&!k.tape?btn('boltTape',ico('play')+t('最佳回放','Best run')):''}</div>
+     <div class="gcShelf"><span>${k.until?'MOTE-07 · 03B':'EVA · 03'}</span>${ib('hoistEyes','close',t('关闭','Close'))}</div>
+     <div class="gcMenu">${[t('跟拍','Auto'),...(k.until?toolNames:evaNames).map(row=>t(...row))].map((v,i)=>btn('boltEye:'+i,v,i===k.eye?'active':'')).join('')}</div>
+     <div class="gcJobs">${k.until?'':boltTasks(p,t)}${p.bolts[s.mode]&&!k.tape?btn('boltTape',ico('play')+t('最佳回放','Best run')):''}</div>
    </div>`:''
- const progress=`<div class="rvTime"><span>${k.tape?t('回放','Replay'):s.auto?t('辅助','Auto'):boltPass(s).row?t('上排','Upper'):t('下排','Lower')}　${s.i+1}/${j.passes.length}</span><b>${f(s.tick/60)} <small>/ ${j.time} s</small></b></div>`
+ const progress=`<div class="rvTime"><span>${k.tape?t('回放','Replay'):s.auto?t('辅助','Auto'):boltPass(s).row?t('上排','Upper'):t('下排','Lower')}　${s.i+1}/${j.passes.length}</span><b>${f(s.tick/60)} <small>· ${t('参考','par')} ${j.time} s</small></b></div>`
  const aiming=s.stage==='aim'
- const label=aiming?t('套紧','Seat'):s.stage==='coast'?t('余转','Coast'):s.stage==='release'?t('退出','Retract'):s.stage==='seat'?t('咬合','Seating'):s.stage==='slip'?t('回退','Back off'):s.power?t('停机','Stop'):s.retries&&s.hint?t('补拧','Top up'):t('启动','Start')
+ const label=aiming?t('套紧','Seat'):s.stage==='coast'?t('余转','Coast'):s.stage==='release'?t('退出','Retract'):s.stage==='seat'?t('咬合','Seating'):s.stage==='slip'?t('回退','Back off'):s.power?t('停机','Stop'):s.retries&&s.reason==='low'?t('补拧','Top up'):t('启动','Start')
  const trigger=manual?btn('boltCmd:toggle',label,'primary '+(stop?'etNow':''),(!aiming&&s.stage!=='drive'||aiming&&!ready?'disabled ':'')+'title="Space"'):''
  const pause=s.go?t('暂停','Pause'):t('继续','Resume')
- const controls=`<div class="gcActions">${ib('boltRetry','reset',t('重试','Retry'))}
+ const controls=s.stage==='expired'&&!k.tape?
+   `<div class="gcActions">${btn('boltRetry',ico('reset')+t('重试','Retry'),'primary','title="R"')}</div>`:
+   `<div class="gcActions">${ib('boltRetry','reset',t('重试','Retry'))}
    ${btn('hoistRate',k.rate===1?'1×':'⅓×','gcRate','title="F"')}
    ${k.tape?btn('boltExit',t('退出回放','End replay')):btn('boltCmd:auto',t('辅助','Assist'),' ',s.auto?'disabled':'title="G"')}
    ${s.events.length||k.tape?ib('boltPlay',s.go?'pause':'play',pause):''}
    ${trigger}</div>`
- const note=k.tape?t('正在回放最佳记录。按回车退出。','Playing the best run. Press Enter to exit.'):s.auto?t('辅助控制中。模型按相同的扭矩和惯性规则运行。','Assisted control follows the same torque and run-on limits.'):hint(s,t)
+ const note=s.reason==='dawn'?t('已到日出，锁扣未复核。重试本工单。','Dawn reached. Latch unverified. Retry this job.'):s.stage==='expired'?hint(s,t):!s.go&&(s.events.length||k.tape)?t('已暂停。点播放键或按回车继续。','Paused. Resume with ▶ or Enter.'):k.tape?k.until?t('回看中，不计入任务。按回车退出。','Replay only. No mission credit. Enter to exit.'):t('正在回放最佳记录。按回车退出。','Playing the best run. Press Enter to exit.'):s.auto?t('辅助控制中。模型按相同的扭矩和惯性规则运行。','Assisted control follows the same torque and run-on limits.'):hint(s,t)
  const body=progress+(aiming?offset(s,t,manual):measure(s,t))+`<div class="gcHint ${stop||s.stage==='slip'?'urgent':''}">${note}</div>`+controls
  return `<section class="gcScope gcLive rvPilot evaPilot">${sight(k,s,eye)}
  <aside class="gcBoard">${head}${shelf}${s.mark?finish(p,k,t):body}</aside></section>`

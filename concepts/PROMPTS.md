@@ -47,3 +47,7 @@ Aerospace industrial design study, contact sheet of FOUR alternative folded radi
 ## 10-instrument
 
 A visually arresting intimate macro portrait, looking across the most iconic object on the uncrewed station: a paired optical communications terminal with two sapphire black 24cm lens apertures on an intricate gimbal, tiny sun visors, amber flex cables, pale ceramic radiation shield, polished gold foil glimpsed between, a little red tracking marker. The round front optic catches a tiny reflection of Earth’s thin blue edge, very fine diffraction. Focus on mechanism, blurred angular white radiator leaves and a solar array receding to a distant moody blue Pacific dawn behind. Extremely crisp high-end VFX still.
+
+## Continuing the design
+
+For the later assembly, inspection and service plates see [flight art references](../design/REFERENCES.md). [Production notes](../docs/BUILD-NOTES.md) include condensed prompts for the current MIMO design, the sunlight and eclipse model, and the playable inspection.

@@ -1,7 +1,7 @@
 // EVA-35 training tool. Torque is measured at the head, position in
 // millimetres on the driver, angle in radians. All values are game data.
 import {bound,mix,rad,ramp} from './flight.js'
-import {toolPose} from './eva-shots.js'
+import {toolPose} from './eva-drive.js'
 const pass=(row,x,y,target,tolerance,speed,lag,K)=>({row,x,y,target,tolerance,
    low:target-tolerance,high:target+tolerance,speed,lag,K})
 export const boltJobs=[

@@ -1,6 +1,6 @@
 import {dispatchNames} from './journal.js'
 import {btn,ib,ico,pad,number as num,stars} from './glyph.js'
-import {routes,incident,plan,price,threshold,zones,sectors,starsEarned,stationSpec,budgetAt,availableRelays} from './dispatch.js'
+import {routes,incident,plan,price,threshold,zones,sectors,starsEarned,stationSpec,budgetAt,availableRelays,sameKit} from './dispatch.js'
 import {sites,designStats} from './flight.js'
 
 export function operations(p,u,t,w){
@@ -130,8 +130,8 @@ export function operations(p,u,t,w){
     <p>${t('以自由建造中通过验收的整站替换当前设备。沿用该站的太阳翼、排热、算力与电池上限，保留当前电量。','Replace this station with a certified Free Build design. Import its arrays, cooling, CPU and battery limits, keeping the current charge.')}</p>
     ${p.yard.finished.map(j=>{
       const design={...p.yard.history[j],contract:j},d=designStats(design)
-      const n=price(design)
-      return action('transferKit:'+j,'yard',jobs()[j],`${num(d.solar)} kW PV · ${d.max} kW IT · ${d.cap} kWh`,cost(n),s.supply>=n)
+      const n=price(design),installed=sameKit(s.kits[u.station],design)
+      return action('transferKit:'+j,'yard',jobs()[j],`${num(d.solar)} kW PV · ${d.max} kW IT · ${d.cap} kWh`,installed?'<em>'+t('使用中','Installed')+'</em>':cost(n),!installed&&s.supply>=n,installed?'on':'')
     }).join('')||hint(t('还没有验收方案。可随时返回自由建造完成合同。','No certified designs yet. Deliver a Free Build contract to import it.'))}
     ${btn('yard',ico('yard')+t('前往自由建造','Go to Free Build'),'secondary')}</div>`
  }

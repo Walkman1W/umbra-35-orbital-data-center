@@ -152,6 +152,8 @@ export function sound(get){
       case 'ratchet':for(let i=0;i<4;i++){tone(194,123,.091,.082,i*.064,'triangle');hiss(2170,693,.081,.131,i*.064)}break
       case 'servo':hiss(886,1850,.76,.13);tone(198,446,.69,.084,0,'triangle');break
       case 'release':hiss(8700,240,1.23,.42);tone(92,29,1.47,.49);tone(330,81,.32,.27,.076,'triangle');break
+      case 'brace':hiss(2190,672,.094,.17);tone(302,121,.12,.129,0,'triangle');tone(189,116,.168,.096,.067);break
+      case 'index':hiss(2900,1370,.106,.089);tone(785,783,.191,.061,.008);tone(1047,1047,.33,.054,.089);break
       case 'clamp':for(let i of [0,.16]){hiss(1120,130,.29,.52,i);tone(139,42,.46,.31,i)}tone(931,933,.38,.1,.32);break
       case 'success':
         for(let [i,f] of [146.83,220,330,440,554.37,659.26,880].entries()){

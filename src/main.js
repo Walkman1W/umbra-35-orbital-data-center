@@ -23,9 +23,10 @@ import {sequenceIndex} from './prologue.js'
 import {currentFilm,startFilm,receiverWait} from './reels.js'
 import {recovery} from './recovery.js'
 import {dockControl,dockSession} from './berth-actions.js'
-import {dispatchState,zones,stationSpec,plan,balanced,invest,changeOrder,commit,starsEarned} from './dispatch.js'
+import {dispatchState,zones,stationSpec,plan,balanced,invest,sameKit,changeOrder,commit,starsEarned} from './dispatch.js'
 import {recordControl,saveFlight,reviewFlight,moveFlight,seekFlight,runFlight} from './recorder.js'
-import {mote,commandMote,flyMote,motePhase,lastStage} from './mote.js'
+import {mote,commandMote,motePhase,lastStage,serviceTimes} from './mote.js'
+import {guide,advancePilot} from './mote-assist.js'
 import {handoff,steer,aimHead,advanceOptics} from './handoff.js'
 import {blackStart,command,advanceBus,skipToLight} from './blackstart.js'
 import {dawnActuators} from './horizon.js'
@@ -35,7 +36,11 @@ import {approach,dockRead,pulse,retryDock} from './rendezvous.js'
 import {director} from './director.js'
 import {sound} from './sound.js'
 import {screen} from './screens.js'
-import {readSave,chapters,save,init,mod} from './profile.js'
+import {storyHash,storyControl} from './until-actions.js'
+import {journey} from './until.js'
+import {prepareRecord} from './until-card.js'
+import {storyFrame,applyWatch} from './until-scene.js'
+import {flightStore,chapters,init,mod} from './profile.js'
 import {bound,round,parts,geometry,armState,aligned,nextArm,launchState,burn,latch,repeatBurn,flightData,advance,telemetry,verdict,topology,networkState,sites,designStats,blueprints} from './flight.js'
 import {ico,btn,number as num} from './glyph.js'
 import {sample} from './physics.js'
@@ -43,14 +48,17 @@ import {newSlide,strokeStep,change as setDrive,catchLoad,latchTime,seated} from 
 import {logMessage} from './seating-ui.js'
 
 const $=s=>document.getElementById(s)
+const cardArt=document.querySelector('.bootPhoto')
 if(window.orbitAssets){
    const root=document.documentElement.style
    root.setProperty('--daybreak','url("'+window.orbitAssets['01-daybreak.png']+'")')
    root.setProperty('--bay','url("'+window.orbitAssets['25-tidal-delta.png']+'")')
 }
-const p=readSave()
+const store=flightStore()
+const p=store.profile
 import {studies,poseFor,studyIndex,plateValues} from './exhibit.js'
-let openingPlate=studyIndex(location.hash)
+const bootPath=location.hash
+let openingPlate=studyIndex(bootPath),earlyRoute=false
 const twinGate=window.matchMedia?.('(max-aspect-ratio: 5/8) and (min-height: 560px)')
 twinGate?.addEventListener('change',()=>{
  if(u.view==='exhibit'){
@@ -97,20 +105,32 @@ const firstBerth=location.hash==='#shipyard'
 const firstFilm=startFilm(location.hash)
 let openingGrip=location.hash==='#grapple'
 let openingPage=inLog(location.hash)
-const u={fr:newDesk(p),hoist:requestEva?spacer(p,requestEva[1]?+requestEva[1]-1:-1):requestRoof?roofSession(p,requestRoof[1]?+requestRoof[1]-1:-1):requestedSeed?nodeSession(requestedSeed[1]?+requestedSeed[1]-1:-1):firstCrane?craneSession():null,plate:null,split:50,logPage:0,preview:{time:0,play:false,clean:false,name:firstFilm||'preview'},build:dockSession(),dawn:{returnTo:null,reel:false,kite:firstWindow?cupolaSession():firstPrime?primeSession(p):firstPlate?plateSession():firstTrim?trimSession(p):firstTern?ternSession():firstLimen?limenSession():firstZero?zeroSession(p):firstVernier?vernierSession():firstRelay?relaySession(p):firstTangent?tangentSession():firstLink?linkSession(p):firstGroup?groupSession(p):firstKite?kiteSession(firstEcho):null,survey:firstSurvey?surveySession(p):null,sail:firstSail?arraySession():null,thermo:firstLoop?loopSession():null,cold:firstRack?coldSession():null,review:null,patrol:firstPatrol?mote():null,pair:null,run:null,region:0,phase:firstMeridian?.738:.805,play:false,started:false,clean:false},mode:0,pickMode:0,relay:-1,station:-1,transfer:null,film:0,view:firstShore?'farshore':firstCrane?'gantry':firstFilm?'preview':first?'sunrise':firstBerth?'berth':'home',focus:firstMeridian?'meridian':firstKite?'wide':firstEye?'imager':firstSail?'solar':firstLoop?'thermal':first?'vista':'overview',dark:false,light:0,slot:0,index:0,modal:'',ready:false,
+const firstStory=location.hash===storyHash
+const u={until:firstStory?journey(p.until):null,fr:newDesk(p),hoist:requestEva?spacer(p,requestEva[1]?+requestEva[1]-1:-1):requestRoof?roofSession(p,requestRoof[1]?+requestRoof[1]-1:-1):requestedSeed?nodeSession(requestedSeed[1]?+requestedSeed[1]-1:-1):firstCrane?craneSession():null,plate:null,split:50,logPage:0,preview:{time:0,play:false,clean:false,name:firstFilm||'preview'},build:dockSession(),dawn:{returnTo:null,reel:false,kite:firstWindow?cupolaSession():firstPrime?primeSession(p):firstPlate?plateSession():firstTrim?trimSession(p):firstTern?ternSession():firstLimen?limenSession():firstZero?zeroSession(p):firstVernier?vernierSession():firstRelay?relaySession(p):firstTangent?tangentSession():firstLink?linkSession(p):firstGroup?groupSession(p):firstKite?kiteSession(firstEcho):null,survey:firstSurvey?surveySession(p):null,sail:firstSail?arraySession():null,thermo:firstLoop?loopSession():null,cold:firstRack?coldSession():null,review:null,patrol:firstPatrol?mote():null,pair:null,run:null,region:0,phase:firstMeridian?.738:.805,play:false,started:false,clean:false},mode:0,pickMode:0,relay:-1,station:-1,transfer:null,film:0,view:firstStory?'until':firstShore?'farshore':firstCrane?'gantry':firstFilm?'preview':first?'sunrise':firstBerth?'berth':'home',focus:firstMeridian?'meridian':firstKite?'wide':firstEye?'imager':firstSail?'solar':firstLoop?'thermal':first?'vista':'overview',dark:false,light:0,slot:0,index:0,modal:'',ready:false,
   stats:false,armEye:0,ground:true,launchView:0,photo:false,photoLight:1,photoPhase:.805,lensOpen:true,result:null,stored:true,
   lab:{time:0,go:false,wings:12,load:100,panels:12}}
 const t=(zh,en)=>p.lang==='zh'?zh:en
 const sfx=sound(()=>p)
 const ui=screen(p,u,t)
 let scene,refresh=0,last=performance.now(),toastTimer,finish=0,dragging=null
-const persist=()=>{u.stored=save(p)}
+function saveWarning(){
+  if(!u.ready||u.stored)return
+  if(u.conflict)toast(t('另一窗口更新了进度。请先导出本页存档，再刷新。','Progress changed in another tab. Export this run before reloading.'),6200)
+  else toast(t('自动保存失败。关闭前请到设置 → 存档管理导出文件。','Autosave failed. Before closing, export this run in Settings → Saved games.'),6200)
+}
+const persist=()=>{
+  const previous=u.stored,conflict=u.conflict
+  u.stored=store.write()
+  u.conflict=store.conflict
+  if(previous||u.conflict!==conflict)saveWarning()
+}
 const guard=recovery($('recovery'),t,()=>{
   dragging=null
   persist()
   sfx.pause(true)
 },()=>{
   last=performance.now()
+  if(hardwareWait)hardwareStatus(hardwareWait)
   pauseAudio()
   dawnAudio()
 },()=>{
@@ -119,7 +139,7 @@ const guard=recovery($('recovery'),t,()=>{
   p.quality=0
   startDisplay()
 })
-const files=saveDesk(p,u,t,{show,toast,resume(){
+const files=saveDesk(p,u,t,{show,toast,store,resume(){
   Object.assign(u.build,dockSession())
   navigate('home')
 }})
@@ -137,6 +157,8 @@ if(requestedCrane){
  if(current)u.hoist.s=playCrane(current)||u.hoist.s
 }
 import {playCrane} from './gantry.js'
+const story=storyControl(p,u,{draw,navigate,persist,startClock:()=>{last=performance.now()},action:id=>act(id),fit:()=>scene?.fit(true),
+  redraw:()=>update('content',ui.content()),sound:name=>sfx.fire(name),theme:name=>sfx.theme(name)})
 const shipyard=dockControl(p,u,t,{draw,show,close,persist,toast,fit:now=>scene?.fit(now),
   sound:name=>sfx.fire(name),hud,navigate})
 const links=linkControl(p,u,{draw,fit:()=>scene?.fit(true),persist,redraw:()=>update('content',ui.dawnPanel()),
@@ -184,6 +206,7 @@ function read(){
     stats:u.stats,quality:p.quality,reduce:p.reduce,freeze:guard.active||!!u.modal||u.photo,arm:p.arm,rendezvous:p.rendezvous,map:p.map,launch:p.launch,launchView:u.launchView,
     racks:['ai',mod(p)||'cell','cool']}
   switch(view){
+    case 'until':return storyFrame(u.until,d)
     case 'preview':return currentFilm(u).frame(u.preview.time,d)
     case 'farshore':Object.assign(d,route.frame());break
     case 'gantry':Object.assign(d,craneView(u.hoist,p.reduce,u.photo,u.photoPhase,u.photo?u.lens?.tilt??0:0));break
@@ -257,14 +280,15 @@ function read(){
     }
     case 'yard':d.slot=u.slot;d.load=p.yard.it;d.wings=p.yard.wings;d.fins=p.yard.fins;d.racks=p.yard.racks;break
   }
+  if(u.until&&!u.photo&&(d.mote||d.eva))return applyWatch(u.until,d,d.eva?u.hoist.task.tick/60:0)
   if(u.photo)d.day=u.photoLight
   return d
 }
-function toast(text){
+function toast(text,ms=2600){
   $('toast').textContent=text
   $('toast').classList.add('show')
   clearTimeout(toastTimer)
-  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)
+  toastTimer=setTimeout(()=>$('toast').classList.remove('show'),ms)
 }
 // Patch just text and changed attributes. Native range controls retain pointer
 // capture across live telemetry updates, and buttons keep keyboard focus.
@@ -298,9 +322,22 @@ function update(id,html){
   while(el.childNodes.length>b.length)el.lastChild.remove()
 }
 function hud(){
-  if(u.photo||u.view==='exhibit')return
+  if(u.photo||u.view==='exhibit'||u.view==='until')return
   update('console',ui.panel())
   update('telemetry',ui.telemetryLabel())
+}
+let beforeQuestion=null
+function focusQuestion(){
+  const ask=document.querySelector('.fsAsk')
+  if(ask){
+    if(!ask.contains(document.activeElement)){
+      beforeQuestion=document.activeElement
+      ask.querySelector('[data-go="farCancel"]')?.focus({preventScroll:true})
+    }
+  }else if(beforeQuestion){
+    if(beforeQuestion.isConnected)beforeQuestion.focus?.({preventScroll:true})
+    beforeQuestion=null
+  }
 }
 function draw(aim=false){
   const localeChanged=!!(u.view==='farshore'||u.dawn.kite?.link||u.dawn.kite?.relay||u.dawn.kite?.zero||u.dawn.kite?.trim||u.dawn.kite?.prime)&&document.documentElement.lang!==(p.lang==='zh'?'zh-CN':'en')
@@ -328,6 +365,7 @@ function draw(aim=false){
   update('labels',ui.labels())
   update('telemetry',ui.telemetryLabel())
   if(u.modal)update('modal',ui.modal(u.modal))
+  if(u.view==='farshore'||beforeQuestion)focusQuestion()
   if(matChanged)scene?.resize()
   else if(aim||localeChanged)scene?.fit()
 }
@@ -337,6 +375,7 @@ function showReelTools(){
   document.body.classList.remove('reelIdle')
 }
 function releaseCamera(){
+  if(hardwareWait)return
   if(u.view==='farshore')return route.manual()
   if(u.view==='gantry')return hauler.manual()
   if(u.view==='berth'&&u.build.film){
@@ -366,7 +405,7 @@ function dawnAudio(){
   else sfx.follow(null)
 }
 function pauseAudio(){
-  sfx.pause(guard.active||document.hidden||u.modal==='pause'||Boolean(u.modal&&['preview','film','launch','sunrise','berth','gantry','farshore'].includes(u.view)&&!['report','finale'].includes(u.modal)))
+  sfx.pause(!!hardwareWait||guard.active||document.hidden||u.modal==='pause'||Boolean(u.modal&&['until','preview','film','launch','sunrise','berth','gantry','farshore'].includes(u.view)&&!['report','finale'].includes(u.modal)))
 }
 function replaceFragment(fragment){
   if(location.hash===fragment)return
@@ -389,6 +428,7 @@ function showEntry(el){
   update('logCover',ui.logCover(+row.dataset.row))
 }
 function close(){
+  if(u.modal==='postcard')u.card=null
   if(inLog(location.hash)>=0)replaceFragment('')
   if((u.modal==='report'||u.modal==='finale')&&u.result){
     if(u.result.win)return navigate('home')
@@ -412,6 +452,30 @@ function show(name){
   if(!el.open)el.showModal()
   pauseAudio()
   el.querySelector('button')?.focus({preventScroll:true})
+}
+function shareFlight(){
+  if(u.modal||u.view!=='until'||u.until?.stage!=='report'||u.until.confirm)return
+  u.card=null
+  show('postcard')
+  const card=$('orbitalCard')
+  prepareRecord(card,p.until,p.lang,cardArt).then(blob=>{
+    if(!blob||!card.isConnected||u.modal!=='postcard')return
+    u.card=blob
+    card.removeAttribute('hidden')
+    $('cardWait').hidden=true
+    $('saveFlightCard').disabled=false
+    $('saveFlightCard').focus({preventScroll:true})
+  }).catch(()=>{
+    if(card.isConnected)$('cardWait').textContent=t('无法生成飞行卡。关闭后重试。','Could not print the card. Close and try again.')
+  })
+}
+function saveFlightCard(){
+  if(u.modal!=='postcard'||!u.card)return
+  const anchor=document.createElement('a'),url=URL.createObjectURL(u.card)
+  anchor.download='UMBRA-35-Until-Sunrise-'+p.lang+'.png'
+  anchor.href=url
+  anchor.click()
+  setTimeout(()=>URL.revokeObjectURL(url),45000)
 }
 function watchStudy(i){
   if(!studies[i]||!u.ready||document.body.classList.contains('flat'))return
@@ -441,7 +505,7 @@ function wipe(value){
 }
 let divider=null
 document.addEventListener('pointerdown',e=>{
-  if(guard.active||u.view!=='exhibit'||e.button!==0||e.isPrimary===false)return
+  if(hardwareWait||guard.active||u.view!=='exhibit'||e.button!==0||e.isPrimary===false)return
   const handle=e.target.closest?.('#proofWipe')
   if(!handle)return
   const box=handle.parentNode.getBoundingClientRect()
@@ -452,7 +516,7 @@ document.addEventListener('pointermove',e=>{
   if(divider&&divider.id===e.pointerId&&!guard.active)wipe(divider.value+(e.clientX-divider.x)*100/divider.width)
 })
 document.addEventListener('lostpointercapture',e=>{if(divider?.id===e.pointerId)divider=null})
-function navigate(view,focus='overview'){
+function navigate(view,focus='overview',storySource=null){
   if(u.view==='farshore'&&view!=='farshore'){
     if(u.modal!=='vault')route.save()
     u.fr=newDesk(p);sfx.stop();replaceFragment('')
@@ -481,9 +545,13 @@ function navigate(view,focus='overview'){
   if(studyIndex(location.hash)>=0||inLog(location.hash)>=0||['arm','preview','sunrise','berth'].includes(view)||['#cupola','#meridian','#prime','#palisade','#trim','#tern','#limen','#zero','#vernier','#relay','#tangent','#formation','#downlink','#echo','#kite','#survey','#imager','#grapple','#flight','#inspection','#return','#sunrise','#shipyard','#mote','#rack','#thermal','#array'].includes(location.hash)){
     try{history.replaceState({},'',location.pathname+location.search+(view==='arm'?'#grapple':view==='sunrise'?focus==='meridian'?'#meridian':focus==='imager'?'#imager':'#sunrise':view==='berth'?'#shipyard':view==='preview'?currentFilm(u).hash:''))}catch{}
   }
+  u.until=view==='until'?journey(p.until):storySource
+  if(u.until){replaceFragment(storyHash);last=performance.now()}
+  else if(location.hash===storyHash)replaceFragment('')
   u.view=view;u.focus=focus;u.dark=false
   pauseAudio();sfx.follow(null)
   if(view==='preview')dawnAudio()
+  else if(u.until)sfx.theme(['opening','array','fin','payload','light','report'].includes(u.until.stage)?'dawn':'eclipse')
   else sfx.theme(view==='film'||view==='gantry'||view==='farshore'?'dawn':['rendezvous','live','map','ops','sunrise'].includes(view)?'eclipse':'score',view==='film')
   dragging=null
   u.lab.go=false
@@ -504,6 +572,7 @@ function enter(i,restart=false){
   }
 }
 function select(id,slot){
+  if(hardwareWait||u.view==='until')return
   if(u.view==='farshore'){
     if(u.modal||guard.active||farClean(u.fr))return
     if(id==='berth'&&Number.isInteger(slot)&&slot>=0){
@@ -747,6 +816,7 @@ function dispatchAction(id,key,n){
       }
       case 'addRelay':case 'optical':case 'refit':case 'transferKit':{
         const item=id==='transferKit'?{contract:n,...p.yard.history[n]}:id==='refit'?key:id==='addRelay'?'relay':'optical'
+        if(id==='transferKit'&&(u.station<0||!p.yard.history[n]||sameKit(item,current.kits[u.station])))return true
         if(invest(current,item,id==='addRelay'?n:Math.max(0,u.station))){
           if(u.modal)close()
           sfx.fire('clamp')
@@ -771,6 +841,12 @@ function seekPreview(time,play=false){
 }
 function act(raw,internal=false){
   if(guard.active||!raw)return
+  if(hardwareWait&&!internal){
+    if(raw==='hardwareRetry')scene?.retryHardware?.()
+    if(raw==='hardwareHome')navigate('home')
+    return
+  }
+  if(raw==='reload3D')return location.reload()
   if(u.shutter){if(raw==='cancelPhoto')scene?.cancel();return}
   const [id,key]=raw.split(':')
   const n=+key,la=p.launch,d=p.deploy,a=p.arm,r=p.rendezvous,l=p.live,m=p.map,y=p.yard,lab=u.lab
@@ -783,10 +859,12 @@ function act(raw,internal=false){
   // A new scenario abandons only the pending transfer animation. No
   // order is debited until its transfer has been committed.
   if(u.transfer&&u.modal==='chapters'&&['campaign','opsList'].includes(id))u.transfer=null
+  if(id==='postcard')return shareFlight()
+  if(id==='saveFlightCard')return saveFlightCard()
   if(id==='vault'||u.modal==='vault'&&['exportSave','importSave','writeSlot','viewSlot','confirmSave','beforeLoad'].includes(id))return files.action(id,n)
   if(u.transfer&&u.modal!=='chapters'&&!['pause','close','sound','home','full','help','settings','reset','zoom','chapters','level'].includes(id))return
   if(finish>0&&!['pause','close','home','sound','settings','full','help','retry','restart'].includes(id))return
-  if(u.view==='arm'&&(a.slide||a.locked)&&['center','turn','move','fit','dock'].includes(id))return
+  if(u.view==='arm'&&(a.slide||a.locked||a.installed.length===2)&&['center','turn','move','fit','dock'].includes(id))return
   if(id.startsWith('seat')&&(u.view!=='arm'||a.locked||(!a.slide)!==(id==='seatManual')))return
   if(id==='retryReceiver'){scene?.retryReceiver?.();return}
   if(u.dawn.kite?.ground&&u.receiver&&u.receiver!=='ready'&&
@@ -797,6 +875,8 @@ function act(raw,internal=false){
     return
   }
   if(u.modal==='manifests'&&['rxChain','rxManifest','relayManifest'].includes(id))close()
+  if(id==='usRestart'&&u.view==='until'&&u.modal==='pause'){close();u.until.confirm=true;draw();return}
+  if(story.handle(id,key,n))return
   if(route.handle(id,key,n))return
   if(hauler.handle(id,key,n))return
   if(primes.handle(id,key,n))return
@@ -938,7 +1018,7 @@ function act(raw,internal=false){
       sun.patrol.deck=old?.deck??false
       if(id==='retryPatrol')commandMote(sun.patrol,'launch')
       sun.phase=motePhase(sun.patrol);u.focus='vista'
-      try{history.replaceState({},'',location.pathname+location.search+'#mote')}catch{}
+      replaceFragment(u.until?storyHash:'#mote')
       last=performance.now();sfx.follow(null);sfx.theme('eclipse')
       draw();scene?.fit(true);return
     }
@@ -961,9 +1041,12 @@ function act(raw,internal=false){
     case 'pilot':{
       const patrol=u.dawn.patrol
       if(u.view!=='sunrise'||!patrol||u.dawn.review||!u.ready)return
-      const result=commandMote(patrol,key)
+      const result=key==='guide'?guide(patrol):commandMote(patrol,key)
       if(!result)return
-      if(result==='pulse'||result==='brake'||result==='capture')recordControl(patrol,key)
+      if(result==='pulse'||result==='brake'||result==='capture'){
+        patrol.guide=null;recordControl(patrol,key)
+      }
+      if(result==='guide'||result==='manual')sfx.fire('data')
       if(result==='launch'||result==='play')last=performance.now()
       u.dawn.phase=motePhase(patrol)
       if(result==='pulse')sfx.fire('puff')
@@ -1153,6 +1236,9 @@ function act(raw,internal=false){
     case 'open':if(!d.busy&&d[key]<1){d.busy=key;sfx.fire('servo');u.focus='overview';scene?.fit()}break
     case 'commitDeploy':if(geometry(d).ready)return report();break
     case 'openArm':
+      // An external link to a completed bay is a visit, not a replay.
+      // Re-awarding it would reinitialize the pilot's next orbit.
+      if(a.installed.length===2&&(p.marks[3]||p.cursor!==3))return navigate('arm','arm')
       enter(3)
       if(!a.slide&&a.item&&!p.reduce){u.armEye=1;draw();scene?.fit(true)}
       return
@@ -1263,7 +1349,7 @@ document.addEventListener('change',e=>{
 })
 document.addEventListener('input',e=>{
   if(e.target.id==='flightFile')return
-  if(guard.active)return
+  if(hardwareWait||guard.active)return
   const id=e.target.id,val=+e.target.value
   if(!Number.isFinite(val))return
   if(['music','fx'].includes(id)){p[id]=val;sfx.update();update('modal',ui.modal('settings'))}
@@ -1290,6 +1376,7 @@ document.addEventListener('input',e=>{
     update('sunPlayer',ui.dawnPlayer())
     return
   }
+  if(id==='usIT'&&u.view==='until')return story.handle('usIt','',val)
   if(id==='throttle')p.launch.throttle=val
   if(id==='load')p.live.load=val
   if(id==='it')p.yard.it=val
@@ -1332,6 +1419,7 @@ function reticle(e){
   align((e.clientX-rect.left-rect.width/2)/rect.width/.21,(e.clientY-rect.top-rect.height/2)/rect.height/.21)
 }
 document.addEventListener('pointerdown',e=>{
+  if(hardwareWait)return
   if(['boltTouch','roverTouch'].includes(e.target.id)&&e.isPrimary!==false&&e.button===0&&!guard.active){
     e.target.setPointerCapture(e.pointerId)
     dragging={node:e.target,id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -1368,7 +1456,11 @@ $('modal').addEventListener('click',e=>{
 })
 document.addEventListener('fullscreenchange',()=>draw())
 document.addEventListener('keydown',e=>{
- if(guard.active)return
+ if(!u.ready||guard.active)return
+ if(hardwareWait){
+   if(e.key==='Escape'){e.preventDefault();act('hardwareHome')}
+   return
+ }
  if(e.ctrlKey||e.metaKey||e.altKey)return
  if(u.shutter){if(e.key==='Escape')act('cancelPhoto');return}
  if(e.code==='F3'){e.preventDefault();if(!e.repeat)act('stats');return}
@@ -1396,6 +1488,7 @@ document.addEventListener('keydown',e=>{
     if(k){e.preventDefault();if(!e.repeat)act(k)}
     return
  }
+ if(u.view==='until')return story.keyboard(e)
  if(u.view==='farshore')return route.hot(e)
  if(u.view==='gantry'&&!u.photo&&hauler.hot(e))return
  if(u.view==='preview'){
@@ -1464,9 +1557,13 @@ document.addEventListener('keydown',e=>{
      return
    }
    const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
-    KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',KeyR:'grip',KeyV:atRest?'deck':'eye',KeyF:'fine',KeyP:'play',KeyB:'slow',
+    KeyA:'left',KeyD:'right',KeyW:'up',KeyS:'down',KeyR:'grip',KeyG:'guide',KeyV:atRest?'deck':'eye',KeyF:'fine',KeyP:'play',KeyB:'slow',
     KeyM:'mute',Space:atRest?lastStage(a)?'retry':'launch':a.go?'brake':'play'}[e.code]
-   if(k){e.preventDefault();if(!e.repeat)act(k==='mute'?'sound':k==='retry'?'retryPatrol':'pilot:'+k)}
+   if(k){
+      e.preventDefault()
+      const forward=a.stage==='success'&&u.until?.verified
+      if(!e.repeat)act(k==='mute'?'sound':k==='retry'?(forward?'endPatrol':'retryPatrol'):'pilot:'+k)
+   }
    return
  }
  if(u.view==='sunrise'&&!u.photo&&!u.dawn.run&&!u.dawn.patrol&&!u.dawn.pair&&e.code==='KeyO'){e.preventDefault();if(!e.repeat)act('palisade');return}
@@ -1527,6 +1624,7 @@ document.addEventListener('keydown',e=>{
    if(action){e.preventDefault();if(!e.repeat)act(action);return}
  }
  if(u.view==='arm'){
+   if(p.arm.installed.length===2)return
    const cmd=e.code==='KeyV'?'armEye':p.arm.slide?{
      Digit0:'seatDrive:0',Digit1:'seatDrive:1',Digit2:'seatDrive:2',Digit3:'seatDrive:3',
      KeyB:'seatHelp',KeyF:'seatSlow',KeyX:'seatStep',Space:'seatRun',KeyE:'seatLatch',KeyR:'seatExit'
@@ -1552,11 +1650,14 @@ document.addEventListener('visibilitychange',()=>{
   pauseAudio();dawnAudio()
   if(document.hidden&&!guard.active){
     route.pause();primes.stash();trims.stash();zeros.stash();links.stash()
+    const gantry=u.view==='gantry'?u.hoist:null
+    const operating=gantry&&!gantry.tape&&!gantry.relive&&(gantry.s?.go||gantry.check?.go||gantry.task?.go)
+    if(gantry)hauler.stash()
     persist()
-    if(!u.modal&&(u.dawn.kite?.prime?.play||u.dawn.kite?.trim?.play||u.dawn.kite?.zero?.play||u.dawn.kite?.link?.play||u.dawn.kite?.relay?.play||u.dawn.patrol?.go||(u.view==='live'&&p.live.go)||(u.view==='launch'&&p.launch.go)||(u.view==='rendezvous'&&p.rendezvous.go)||u.view==='film'||u.view==='berth'&&(u.build.trial?.play||u.build.watch?.play||u.build.play)))show('pause')
+    if(!u.modal&&(operating||u.dawn.kite?.prime?.play||u.dawn.kite?.trim?.play||u.dawn.kite?.zero?.play||u.dawn.kite?.link?.play||u.dawn.kite?.relay?.play||u.dawn.patrol?.go||(u.view==='live'&&p.live.go)||(u.view==='launch'&&p.launch.go)||(u.view==='rendezvous'&&p.rendezvous.go)||u.view==='film'||u.view==='berth'&&(u.build.trial?.play||u.build.watch?.play||u.build.play)))show('pause')
   }
 })
-window.addEventListener('pagehide',()=>{route.save();primes.stash();trims.stash();zeros.stash();persist()})
+window.addEventListener('pagehide',()=>{if(u.view==='gantry')hauler.stash();route.save();primes.stash();trims.stash();zeros.stash();persist()})
 
 let checkpoint=0
 function paintFilm(){
@@ -1578,6 +1679,10 @@ function feedSlide(a,seconds){
  else if(!s.go&&seated(s))sfx.fire('clamp')
 }
 function simulation(dt,now,realTime){
+ // Cinematics and confirmed dispatch legs contain no timing input. Let
+ // them follow visible wall time even on throttled displays. Continue to
+ // cap the interactive stages at their own simulation step limits.
+ if(u.view==='until')return story.tick(Math.min(realTime,1.5),now)
  if(u.view==='farshore')return route.tick(dt,now)
  if(u.view==='gantry')return hauler.tick(dt,now)
  if(u.view==='preview'){
@@ -1626,9 +1731,11 @@ function simulation(dt,now,realTime){
  }
  if(u.view==='sunrise'&&u.dawn.patrol?.go){
     const a=u.dawn.patrol
-    const event=flyMote(a,Math.min(.176,realTime))
+    const previous=a.action
+    const event=advancePilot(a,Math.min(.176,realTime))
     u.dawn.phase=motePhase(a)
     if(event==='success'){
+       story.flight(a)
        saveFlight(p,a)
        p.patrols[a.mode]=Math.max(p.patrols[a.mode],a.stars)
        persist();sfx.fire('success')
@@ -1636,6 +1743,13 @@ function simulation(dt,now,realTime){
     else if(event==='lock')sfx.fire('clamp')
     else if(event==='aligned')sfx.fire('servo')
     else if(event==='repaired')sfx.fire('link')
+    else if(event==='pilot')sfx.fire('puff')
+    else if(event==='hold')sfx.fire('pulse')
+    else if(event==='incomplete')sfx.fire('alert')
+    else if(a.stage==='service'){
+      if(previous<serviceTimes.brace&&a.action>=serviceTimes.brace)sfx.fire('brace')
+      if(previous<serviceTimes.verify&&a.action>=serviceTimes.verify&&a.proof===3)sfx.fire('index')
+    }
     if(now>=refresh||event){update('content',ui.dawnPanel());refresh=now+42}
     return
  }
@@ -1792,7 +1906,54 @@ function simulation(dt,now,realTime){
     if(now>=refresh||(!p.launch.go&&!p.rendezvous.go&&!p.live.go&&!u.lab.go&&!p.deploy.busy&&!p.arm.locked&&!p.arm.slide?.go)){hud();refresh=now+64}
  }
 }
+let hardwareWait='',hardwareTimer=0
+// A scene transfer must never run down a timed operation or a film cue.
+// Keep cached transitions quiet, and leave a way out even on a stalled link.
+function hardwareStatus(status){
+  hardwareWait=status==='ready'?'':status
+  // Protect sliders and captured drags immediately, before the prompt delay.
+  $('content').inert=$('space').inert=!!hardwareWait
+  if(hardwareWait)dragging=divider=null
+  last=performance.now()
+  pauseAudio()
+  clearTimeout(hardwareTimer)
+  const current=$('hardwarePrompt')
+  if(!hardwareWait){
+    current?.close();current?.remove()
+    dawnAudio()
+    return
+  }
+  function prompt(){
+    if(guard.active||!hardwareWait)return
+    const failed=hardwareWait==='failed'
+    const panel=current??document.createElement('dialog')
+    panel.id='hardwarePrompt'
+    panel.setAttribute('aria-labelledby','hardwareTitle')
+    const home=t('返回首页','Main menu'),retry=t('重新加载','Retry')
+    const title=failed?t('设备模型加载失败','Equipment unavailable'):t('正在加载设备模型…','Loading equipment…')
+    panel.innerHTML='<div class="dialogBar" role="status" id="hardwareTitle">'+title+'</div>'+
+      '<div class="dialogBody linear"><button class="secondary" data-go="hardwareHome">'+home+'</button>'+
+      (failed?'<button class="primary" data-go="hardwareRetry" autofocus>'+retry+'</button>':'')+'</div>'
+    if(!current){
+      document.body.appendChild(panel)
+      panel.addEventListener('cancel',e=>{e.preventDefault();act('hardwareHome')})
+      panel.showModal()
+    }else panel.querySelector(failed?'.primary':'.secondary')?.focus()
+  }
+  if(!current&&status==='loading')hardwareTimer=setTimeout(prompt,220)
+  else prompt()
+}
 function display(status){
+  if(status.startsWith('station-')){
+    if(!$('splash'))return
+    const [,count,total]=status.split('-')
+    $('partCount').textContent=count+' / '+total
+    $('firstPass').max=Number(total)
+    $('firstPass').value=Number(count)
+    if(count===total)$('flightLoading').textContent=t('准备首帧','Preparing first frame')
+    return
+  }
+  if(status.startsWith('hardware-'))return hardwareStatus(status.slice(9))
   if(status.startsWith('echo-')){
     u.receiver=status.slice(5)
     if(u.view==='preview'&&u.preview.name==='arc'){
@@ -1813,12 +1974,31 @@ function display(status){
     }catch(err){console.error(err);guard.show('failed')}
   }else guard.show(status)
 }
+function bootControls(busy){
+  for(const id of ['nav','content','foot','labels','telemetry','modeltools'])$(id)?.toggleAttribute('inert',busy)
+}
 function boot(ok){
   u.ready=true
+  last=performance.now()
   $('splash')?.remove()
+  saveWarning()
+  bootControls(false)
   $('fallback').hidden=ok
+  const retry=$('fallback').querySelector('button')
+  if(ok)retry.removeAttribute('data-go')
+  if(!ok){
+    $('flatNote').textContent=t('三维场景未载入。检查网络与 WebGL 2。','3D unavailable. Check connection and WebGL 2.')
+    retry.dataset.go='reload3D'
+    retry.textContent=t('重试','Retry')
+  }
   if(!guard.active)document.body.classList.toggle('flat',!ok)
   draw()
+  if(earlyRoute&&!guard.active){
+    earlyRoute=false
+    openingPlate=openingPage=-1
+    openingGrip=false
+    applyRoute()
+  }
   if(openingPlate>=0&&ok&&!guard.active){
     const page=openingPlate;openingPlate=-1
     watchStudy(page)
@@ -1837,23 +2017,38 @@ function boot(ok){
   }
 }
 function startDisplay(){
+  if(hardwareWait)hardwareStatus('ready')
   try{
     const previous=u.lens
     scene=director($('space'),read,select,boot,releaseCamera,null,display)
     u.lens=Object.assign(scene.lens,previous)
   }catch(err){console.error(err);boot(false)}
 }
-window.addEventListener('hashchange',()=>{
+function applyRoute(){
   const hash=location.hash,page=inLog(hash)
-  if(!u.ready||guard.active||finish>0)return
+  if(!u.ready){
+    earlyRoute=hash!==bootPath
+    const reload=$('splash')?.querySelector('.reloadScene')
+    reload?.setAttribute('href',location.pathname+location.search+hash)
+    return
+  }
+  if(guard.active||finish>0)return
   if(studyIndex(hash)>=0)return watchStudy(studyIndex(hash))
   if(page>=0){
     if(u.view==='exhibit')navigate('home')
     return browseLog(page)
   }
-  const allowed={'#eva':'eva','#bolt-1':'boltRun:0','#bolt-2':'boltRun:1','#bolt-3':'boltRun:2','#rail':'rail','#scan-1':'scanRun:0','#scan-2':'scanRun:1','#scan-3':'scanRun:2','#farshore':'farshore','#farshore-1':'farStart:0','#farshore-2':'farStart:1','#farshore-3':'farStart:2','#seed':'seed','#seed-1':'seedRun:0','#seed-2':'seedRun:1','#seed-3':'seedRun:2','#gantry':'gantry','#hoist-1':'hoistJob:0','#hoist-2':'hoistJob:1','#hoist-3':'hoistJob:2','#cupola':'dispatchCupola','#meridian':'meridian','#prime':'dispatchPrime:0','#palisade':'dispatchPalisade','#trim':'dispatchTrim:0','#tern':'dispatchTern','#limen':'dispatchLimen','#zero':'dispatchZero:0','#vernier':'dispatchVernier','#relay':'dispatchRelay:0','#tangent':'dispatchTangent','#formation':'dispatchGroup','#downlink':'dispatchLink:0','#echo':'dispatchEcho','#kite':'dispatchKite','#survey':'dispatchSurvey:0','#imager':'imager','#grapple':'openArm','#mote':'dispatchMote:0','#array':'dispatchSail:0','#thermal':'dispatchLoop:0','#rack':'dispatchRack:0','#flight':'preview','#inspection':'inspection','#return':'arc','#sunrise':'sunrise','#shipyard':'berth','':'home'}
+  const allowed={[storyHash]:'until','#eva':'eva','#bolt-1':'boltRun:0','#bolt-2':'boltRun:1','#bolt-3':'boltRun:2','#rail':'rail','#scan-1':'scanRun:0','#scan-2':'scanRun:1','#scan-3':'scanRun:2','#farshore':'farshore','#farshore-1':'farStart:0','#farshore-2':'farStart:1','#farshore-3':'farStart:2','#seed':'seed','#seed-1':'seedRun:0','#seed-2':'seedRun:1','#seed-3':'seedRun:2','#gantry':'gantry','#hoist-1':'hoistJob:0','#hoist-2':'hoistJob:1','#hoist-3':'hoistJob:2','#cupola':'dispatchCupola','#meridian':'meridian','#prime':'dispatchPrime:0','#palisade':'dispatchPalisade','#trim':'dispatchTrim:0','#tern':'dispatchTern','#limen':'dispatchLimen','#zero':'dispatchZero:0','#vernier':'dispatchVernier','#relay':'dispatchRelay:0','#tangent':'dispatchTangent','#formation':'dispatchGroup','#downlink':'dispatchLink:0','#echo':'dispatchEcho','#kite':'dispatchKite','#survey':'dispatchSurvey:0','#imager':'imager','#grapple':'openArm','#mote':'dispatchMote:0','#array':'dispatchSail:0','#thermal':'dispatchLoop:0','#rack':'dispatchRack:0','#flight':'preview','#inspection':'inspection','#return':'arc','#sunrise':'sunrise','#shipyard':'berth','':'home'}
   if(Object.prototype.hasOwnProperty.call(allowed,hash))act(allowed[hash],true)
-})
+}
+window.addEventListener('hashchange',applyRoute)
+if($('splash')){
+  bootControls(true)
+  $('flightLoading').textContent=t('载入轨道计算站','Preparing orbital station')
+  const reload=$('splash').querySelector('.reloadScene')
+  reload.textContent=t('重新加载','Reload')
+  reload.setAttribute('href',location.pathname+location.search+location.hash)
+}
 if(firstShore?.[1])route.handle('farStart','',+firstShore[1]-1)
 draw()
 startDisplay()
@@ -1863,7 +2058,7 @@ function tick(now){
   const realTime=Math.max(0,(now-last)/1000)
   const dt=Math.min(realTime,.146)
   last=now
-  if(guard.active||document.hidden||u.modal&&u.modal!=='report')return
+  if(!u.ready||hardwareWait||guard.active||document.hidden||u.modal&&u.modal!=='report')return
   if(!u.photo&&!u.modal&&u.view!=='exhibit')simulation(dt,now,realTime)
   sfx.wrench(u.view==='gantry'&&u.hoist?.eva&&!u.photo?u.hoist.task:null,u.hoist?.rate||1)
   scene?.render(now,dt)

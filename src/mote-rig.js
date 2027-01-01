@@ -1,13 +1,15 @@
 import * as T from 'three'
+import {mimoRig,serviceShot} from './mimo-rig.js'
 import {vec,flare} from './rig.js'
 import {objective} from './optics.js'
-import {ramp} from './flight.js'
+import {reference} from './horizon.js'
 import {nose,packPart} from './firstlight.js'
 import {targets,serviceX} from './mote.js'
 
 // Four authored meshes share the flagship material. Occlusion and
 // coating data are packed once, including both independent hinge pivots.
-export function moteRig(flagship,src,map,earth){
+export function moteRig(flagship,src,map,earth,keyAsset){
+ if(src.getObjectByName('Helmet'))return mimoRig(flagship,src,earth,moteCenter,slate,keyAsset)
  const root=new T.Group(),pod=new T.Group()
  root.name='Mote | service corridor'
  pod.name='Mote | velocity frame'
@@ -126,8 +128,14 @@ export function moteRig(flagship,src,map,earth){
  return {root,pod,parts,update}
 }
 
-const slate=a=>!a.rec&&(a.stage==='brief'||a.stage==='success')&&a.eye===0
-const moteCenter=a=>slate(a)?a.deck?vec(7.864,3.177,21.48):vec(24.211,3.906,25.91):vec(a.x,a.h,nose-a.s)
+export const slate=a=>!a.rec&&(a.stage==='brief'||a.stage==='success')&&a.eye===0
+export const portrait={x:37,y:12,z:34,tilt:.17,height:-.081,azimuth:.291,dist:[.876,.406,2.98]}
+export const moteCenter=a=>slate(a)?a.deck?vec(7.864,3.177,21.48):vec(portrait.x,portrait.y,portrait.z):vec(a.x,a.h,nose-a.s)
+export function mimoSky(tilt=0){
+ // One fixed inertial datum for every angle, including the macro shots.
+ const frame=reference(vec(...portrait.dist),vec(0,.007,.079),portrait.tilt+tilt,portrait.height)
+ return {frame,azimuth:portrait.azimuth}
+}
 function portraitFov(fov,aspect,minAspect){
  return 360/Math.PI*Math.atan(Math.tan(fov*Math.PI/360)*Math.max(1,minAspect/aspect))
 }
@@ -136,30 +144,47 @@ export function moteShot(a,aspect,reduced=false,clean=false){
  const origin=moteCenter(a)
  const shot=(pos,to,fov,width)=>({pos:vec(...pos).add(origin),look:vec(...to).add(origin),fov:portraitFov(fov,aspect,width)})
  if(slate(a)){
-   const portrait=aspect<1
-   return shot(portrait?[.441,1.768,2.725]:[1.177,.914,2.847],[.048,-.019,.083],portrait?31.9:clean?28.2:30.52,portrait?1.38:1.595)
+   const narrow=aspect<1
+   if(a.deck&&a.stage==='brief'){
+     return shot(narrow?[.831,.348,2.91]:[1.177,.379,3.167],[0,.033,.067],narrow?33.6:clean?29.4:31.8,1.428)
+   }
+   if(Number.isFinite(a.wake)){
+     return shot(narrow?[.807,.734,2.799]:portrait.dist,[0,.007,.079],narrow?29.1:clean?23.4:28.23,narrow?1.403:1.437)
+   }
+   const receipt=a.stage==='success'
+   return shot(narrow?[.807,.734,2.799]:portrait.dist,[0,receipt?.078:.011,.079],narrow?32.68:clean?30.35:32.45,1.474)
  }
  const coupling=a.stage==='service'||a.action>0
- if(a.rec&&eye===2&&coupling){
-   // Camera on the rack's inspection bracket, looking back toward Mote.
-   return shot([serviceX-x-1.069,.764,.927],[-.44,-.082,-.086],52.9,1.06)
- }
- if(a.rec&&eye===0&&coupling){
-   return shot([.59,.944,2.829],[-.41,-.06,-.016],33.45,1.487)
- }
- // Finish all foreground travel before cutting to the clamp camera.
- if(coupling&&!reduced&&a.action>=1.533&&a.action<=5.16){
-   const creep=ramp(1.533,5.16,a.action)
-   return shot([serviceX-x-.598,.396,.982+.518*creep],[serviceX-x-.869,-.146,.008],46.5,.96)
- }
+ if(coupling)return serviceShot(a,aspect,origin,reduced,clean)
  if(eye===2&&!coupling){
-   return shot([-.708,-.043,0],[-4,-.043,0],63,1.04)
+   return shot([-.499,.019,0],[-4,.019,0],63,1.04)
  }
  if(eye===0&&!coupling){
    const t=reduced?0:Math.sin((a.elapsed||0)*.12)
-   return shot([-2.931-.242*t,.937,-.662+.283*t],[-.057,-.044,.035],27.6,1.547)
+   return shot([-2.671-.242*t,.674,-.704+.283*t],[-.107,-.021,.021],26.6,1.461)
  }
  const toward=Math.min(1,Math.max(-1,(targets[Math.min(a.count,2)].s-a.s)*.52))
  const ahead=(aspect>1?.742:.319)*toward
  return shot([3.78,1.363,2.897],[-1.071,-.194,-.497-ahead],40.7,1.062)
+}
+
+// The existing 60-second patrol uses its own declared edits. Never cut
+// inside one of its shots even as the live controller changes stage.
+export function moteReelShot(a,aspect,key,q){
+ const at=moteCenter(a)
+ const shot=(eye,to,fov,width=1.47)=>({
+   pos:at.clone().add(vec(...eye)),look:at.clone().add(vec(...to)),
+   fov:portraitFov(fov,aspect,width)
+ })
+ if(key==='skating')return shot([-2.614+.184*q,.575,-.803+.193*q],[0,.009,.018],26.2)
+ if(key==='braking')return shot([3.78-.31*q,1.363,2.897],[-1.071,-.194,-.944+.437*q],40.7,1.18)
+ if(key==='approach')return shot([2.56-.42*q,.853,-2.19-.41*q],[-.152,-.07,-.04],30.2)
+ if(key==='fingers'){
+   const r=targets[Math.min(a.count,targets.length-1)]
+   const p=vec(serviceX,r.h,nose-r.s)
+   return {pos:p.clone().add(vec(-.694,1.632-.579*q,-.176+.233*q)),
+      look:p.clone().add(vec(-.942-.072*q,-.126-.046*q,0)),up:vec(1,0,0),
+      fov:portraitFov(34.5-9*q,aspect,1.493)}
+ }
+ return shot([-.683+1.608*q,.845+.412*q,-3.26+.713*q],[-.423,-.104,0],30.2)
 }

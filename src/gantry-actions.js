@@ -211,10 +211,10 @@ export function craneControl(p,u,api){
     const s=k.s
     const list={KeyV:'hoistCycle',KeyK:'hoistBack',KeyM:'sound',KeyB:'hoistEyes',
        KeyH:'hoistHud',Space:'hoistPlay',KeyF:'hoistRate',KeyP:'photo'}
-    if(!s&&!k.check)Object.assign(list,{KeyC:'hoistFilm',KeyE:k.seed?'seedRun:0':'hoistJob:0',KeyL:k.seed?'seedRun:2':'hoistJob:2'})
+    if(!s&&!k.check&&!k.task)Object.assign(list,{KeyC:'hoistFilm',KeyE:k.seed?'seedRun:0':'hoistJob:0',KeyL:k.seed?'seedRun:2':'hoistJob:2'})
     else if(k.check)list.Space='seedEngage'
     else if(k.relive)Object.assign(list,{KeyR:'hoistReset',Enter:'hoistLeaveReview'})
-    else Object.assign(list,{KeyA:'hoistCmd:left',KeyD:'hoistCmd:right',KeyS:'hoistCmd:brake',
+    else if(s)Object.assign(list,{KeyA:'hoistCmd:left',KeyD:'hoistCmd:right',KeyS:'hoistCmd:brake',
        KeyW:'hoistCmd:lower',KeyQ:'hoistCmd:yawL',KeyE:'hoistCmd:yawR',KeyI:'hoistCmd:index',
        KeyG:'hoistCmd:auto',KeyR:'hoistReset',KeyX:'hoistCmd:creep',Enter:s.mark?'hoistNext':'hoistPlay'})
     if(e.code==='Escape')list.Escape=k.menu?'hoistEyes':k.clean?'hoistHud':'pause'

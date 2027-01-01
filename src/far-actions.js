@@ -347,7 +347,19 @@ export function expedition(p,u,t,api){
     const clean=f.borrow?.clean()??f.clean
     const ask=f.question
     const list={KeyM:'sound',KeyK:'farBack',Escape:clean?'farHud':'pause',KeyH:'farHud',KeyV:'farEye',KeyR:'farReset',KeyG:'farGuide'}
-    if(ask){if(['Enter','Space','Escape'].includes(k)){e.preventDefault();if(!e.repeat)action(k==='Escape'?'farCancel':'farConfirm')}return}
+    if(ask){
+       // A native button already handles Enter and Space. Never turn a
+       // focused Cancel (or a held gameplay key) into a destructive reset.
+       if(k==='Escape'){e.preventDefault();if(!e.repeat)action('farCancel')}
+       else if(k==='Tab'){
+          e.preventDefault()
+          const go=e.target?.dataset?.go==='farCancel'?'farConfirm':'farCancel'
+          document.querySelector('.fsAsk [data-go="'+go+'"]')?.focus()
+       }else if(k==='Enter'||k==='Space'){
+          if(e.repeat||!['farCancel','farConfirm'].includes(e.target?.dataset?.go))e.preventDefault()
+       }
+       return
+    }
     const digit=/^Digit[0-9]$/.test(k)?+k[5]:-1
     if(!r){
        list.Enter=list.Space='farResume';list.Escape='home'

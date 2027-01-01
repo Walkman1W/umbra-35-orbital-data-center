@@ -212,6 +212,34 @@ export function topology(s){
   return {edges,funds,sectors,available,access,win:sectors===3}
 }
 
+// At most seven optional relays. Price connected supersets once per link
+// range. The console reports supply and undo distance, never a build order.
+const completions=new Map()
+function extensions(mod){
+  const range=mod==='laser'?36:32
+  if(completions.has(range))return completions.get(range)
+  const required=sites.reduce((mask,s,i)=>!i||s[4]?mask|1<<i:mask,0)
+  const candidates=[]
+  for(let mask=required;mask<(1<<sites.length);mask++){
+    if((mask&required)!==required)continue
+    const built=sites.flatMap((_,i)=>mask&(1<<i)?[i]:[])
+    const n=topology({mod,built})
+    if(n.win)candidates.push({mask,cost:17-n.funds})
+  }
+  candidates.sort((a,b)=>a.cost-b.cost)
+  completions.set(range,candidates)
+  return candidates
+}
+export function routeBudget(s){
+  const plans=extensions(s.mod)
+  let mask=s.built.reduce((m,i)=>m|(1<<i),0)
+  const cost=m=>plans.find(v=>(v.mask&m)===m).cost
+  const total=cost(mask),after=cost(mask|(1<<s.pick))
+  let undo=0
+  while(cost(mask)>17&&undo<s.built.length-1)mask&=~(1<<s.built[s.built.length-1-undo++])
+  return {total,undo,after}
+}
+
 // Free construction contracts: module effects stack, no flight time required.
 export const blueprints=[
   // IT demand ceiling, min work, required heat margin, sunrise reserve, mass limit, fee

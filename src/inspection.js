@@ -110,7 +110,7 @@ export function inspectionFrame(rawTime,d={}){
 
 import {sailPoint,sailShot} from './array-rig.js'
 import {thermalShot} from './manifold.js'
-import {moteShot} from './mote-rig.js'
+import {moteReelShot} from './mote-rig.js'
 import {coldShot} from './cold-rig.js'
 import {dawnReel,dawnShot} from './shots.js'
 import {vec} from './rig.js'
@@ -167,7 +167,7 @@ export function inspectionLens(d,aspect){
    }
    return shot
  }
- if(d.mote)return moteShot(d.mote,aspect,false,true)
+ if(d.mote)return moteReelShot(d.mote,aspect,key,q)
  if(key==='wake')return dawnReel(mix(.009,.188,q),aspect,true)
  if(key==='horizon')return dawnReel(mix(.481,1,q),aspect,true)
  if(key==='acquire'){

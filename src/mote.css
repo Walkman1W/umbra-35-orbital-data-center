@@ -209,3 +209,58 @@
  .moteReview .recPanel .moteTools .moteRate{min-width:41px}
  .recPanel .recKeys{display:none}
 }
+
+/* Indexed inspection. The count always comes from completed returns. */
+.moteUI.busy .motePanel{max-width:556px}
+.moteUI.busy .moteInstruction span{color:#ffc586}
+.mimoStep,.mimoRead{display:flex;align-items:center;justify-content:space-between;gap:4px;font:500 12px/1.4 var(--mono);color:#a5b6c8}
+.mimoStep{margin-bottom:8px}
+.mimoStep .now{color:#ffb076}
+.mimoStep .through{color:var(--teal)}
+.mimoRead{margin-top:9px}
+.mimoRead b{font-weight:500;color:#e6f9ff}
+.moteUI.busy .moteProgress i{background:#f4b779}
+.mimoCycle[data-step=return] .moteProgress i{background:#87e5fa}
+@media(max-width:530px){
+ .mimoStep,.mimoRead{font-size:clamp(9px,2.55vw,12px)}
+ .moteUI.brief .moteBrand span:not(.moteMarks,.moteMarks span){max-width:46vw;white-space:normal}
+ .moteUI .moteInstruction span{flex-shrink:0}
+}
+@media(max-height:550px) and (orientation:landscape){
+ .mimoStep,.mimoRead{font-size:10px}
+ .mimoStep{margin-bottom:3px}
+ .mimoRead{margin-top:4px}
+ .moteUI.busy .moteInstruction{margin:0 0 3px}
+}
+
+.moteUI .moteBrand{position:relative;isolation:isolate}
+.moteUI .moteBrand::before{content:"";position:absolute;inset:-24px -42px;z-index:-1;background:radial-gradient(ellipse at 35% 53%,#061221dc 0,rgba(1,8,16,.64) 36%,transparent 74%);pointer-events:none}
+.moteInstruction i{font-style:normal}
+.moteInstruction b{margin-right:auto}
+.moteUI .mimoGuide{height:31px;min-height:0;padding:0 11px;flex:none;font-size:13px;border:1px solid #7cd5f073;gap:7px;letter-spacing:0;color:#aeecff;background:#16405578}
+.moteUI .mimoGuide kbd{font:500 10px var(--mono);background:#8bdef42e;color:#dcf6ff;border-radius:3px;padding:1px 4px}
+.moteUI .mimoGuide:enabled:hover{background:#25678899}
+@media(max-width:660px),(max-height:550px){
+ .moteUI .mimoGuide{padding:0 9px;height:30px;font-size:12px}
+ .moteInstruction i,.mimoGuide kbd{display:none}
+}
+@media(max-width:390px){
+ .moteUI:not(.busy) .moteInstruction span{display:none}
+ .moteInstruction b{margin-left:5px}
+}
+
+@media(max-width:445px){
+ .moteUI .moteTop .moteBrand{min-width:0;max-width:100%}
+ .moteUI .moteTop .moteBrand>small{letter-spacing:0;font-size:10px}
+ .moteUI .moteTop .moteBrand>span,.moteUI .moteTop .moteBrand h2,.moteUI .moteTop .moteBrand b{white-space:normal;overflow-wrap:anywhere}
+ .moteUI.brief .moteBrand h2{font-size:20px;letter-spacing:.012em}
+ .moteUI .moteTop .moteTools{flex:none}
+ .moteUI .moteTop .moteTools .moteBack span{display:none}
+ .moteUI .moteTop .moteTools .moteBack .ico{display:block}
+ .moteUI .moteTop .moteTools .moteBack,.moteUI .moteTop .moteTools .ib,.moteUI .moteTop .moteTools .recEntry{width:36px;min-width:36px;padding:0}
+ .moteUI .moteTools .moteRate{padding:0 4px;letter-spacing:0}
+ .moteUI .moteTop .moteBrand .moteTimer{gap:6px}
+ .moteUI .moteTop .moteBrand .moteTimer i{width:38px}
+ .moteUI .moteTop .moteBrand>span.moteMarks{white-space:nowrap}
+ .moteUI .moteTop .moteBrand .moteMarks span{font-size:10px}
+}

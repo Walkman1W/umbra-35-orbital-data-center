@@ -1,6 +1,6 @@
 // Flight data recorder. Log accepted impulses in simulation seconds. Wall
 // time, speed aids, camera moves, pauses and frame rate don't affect pose.
-import {mote,commandMote,flyMote,actionTime,acceleration,pilots,lastStage} from './mote.js'
+import {mote,commandMote,flyMote,actionTime,serviceTimes,acceleration,pilots,lastStage} from './mote.js'
 const directions=['left','right','up','down']
 const keys=[...directions,...directions,'brake','grip']
 const maxInputs=1536
@@ -31,7 +31,7 @@ export function decodeFlight(mode,tape){
    prev=t
    flyMote(a,Math.max(0,t-a.elapsed))
    if(!commandMote(a,keys[op],op>=4&&op<=7))return null
-   if(op===9)captures.push({start:t,contact:t+burnIn(a)+3.64,clear:t+burnIn(a)+actionTime})
+   if(op===9)captures.push({start:t,contact:t+burnIn(a)+serviceTimes.lock,clear:t+burnIn(a)+actionTime})
    points.push({...a})
  }
  flyMote(a,span)

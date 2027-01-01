@@ -48,8 +48,8 @@ export function indexOfWork(p,t,{title,brief,glyphs,jobs}){
    tab(1,'OPTICS',['network','copper'][i],'dispatchBeam:'+i,'laser',sub(t('双镜接力','Optical relay'),i),
     h.total+' × '+h.duration+' s',t('两台光终端轮流追踪移动信标。捕获稳定后，在绿色窗口内交接。','Alternate two optical terminals. Track each beacon and hand over within the green window.'),p.handoffs[i])
  }
- pilots.forEach(({seconds,fuel},i)=>tab(1,'MOTE',['mote','deck'][i],'dispatchMote:'+i,'arm',sub(t('萤火检修艇','Mote'),i),
-   seconds+' s · '+fuel+' m/s',t('沿右舷滑行，提前制动。依次停靠 02、04 和 06 号接口，用夹具完成三次检修。','Brake early along the starboard side. Stop at ports 02, 04 and 06 and close the clamp at each one.'),p.patrols[i],
+ pilots.forEach(({seconds,fuel},i)=>tab(1,'MOTE',['mote','deck'][i],'dispatchMote:'+i,'arm',sub(t('米墨巡检','MIMO inspection'),i),
+   seconds+' s · '+fuel+' m/s',t('驾驶米墨飞到右舷的 02、04 和 06 号接口。固定、转动并复核，回位后计数。','Brake early at ports 02, 04 and 06. MIMO must anchor, turn, check and return for credit.'),p.patrols[i],
    {note:p.traces[i]?t('可回放','Replay'):''}))
  service.forEach(({par,foil},i)=>{
     const log=p.service[i],running=log.play.length>0&&replayCold(i,log.play).phase!=='done'
@@ -169,10 +169,11 @@ export function missionDesk(p,u,t,shared){
      n===page?'current':'',`aria-pressed="${n===page}"`)).join('')
    const records=group.rows.map((r,i)=>{
       const awarded=r.awards!==null?stars(r.awards):ico(r.cert?'check':'station')
+      const status=r.locked?t('未解锁','Locked'):r.awards!==null?t(r.awards+' / 3 星',r.awards+' of 3 stars'):r.cert?t('已验收','Certified'):t('待验收','Not certified')
       const note=r.active?t('继续','Resume'):r.note||''
       return btn(r.key,`<small class="logNo">${pad(i+1)}</small>${ico(r.icon)}<span class="logName"><b>${r.name}</b><small>${r.metric}</small></span>
         <em class="logNote">${note}</em><span class="logGrade">${r.locked?ico('lock'):awarded}</span>${ico('next')}`,
-        'logRecord'+(i===index?' viewing':''),`data-row="${i}" aria-label="${r.name} · ${r.metric}${note?' · '+note:''}"`)
+        'logRecord'+(i===index?' viewing':''),`data-row="${i}" aria-label="${r.name} · ${r.metric}${note?' · '+note:''} · ${status}"`)
    }).join('')
    return `<section class="ledger">
      <div class="logNav" role="group" aria-label="${t('任务分组','Categories')}">${nav}${ib('close','close',t('关闭','Close'),'logClose')}</div>

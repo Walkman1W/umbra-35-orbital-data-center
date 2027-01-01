@@ -4,6 +4,7 @@ import {resumeSlide} from './seating.js'
 import {restorePayouts} from './blanket.js'
 import {restoreLoops} from './thermostat.js'
 import {restoreService} from './cold.js'
+import {checkpoint} from './until.js'
 import {validTape} from './recorder.js'
 import {watches,restoreWatches} from './watch.js'
 import {drydock,restoreBerth} from './berth.js'
@@ -22,7 +23,7 @@ import {restoreLinks} from './downlink.js'
 import {restoreSurvey} from './survey.js'
 const chapters=['launch','rendezvous','deploy','arm','live','map']
 const defaults=()=>({
-  lang:'en',quality:globalThis.innerWidth<640?1:2,reduce:!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
+  until:null,lang:'en',quality:globalThis.innerWidth<640?1:2,reduce:!!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches,
   far:restoreFleet(),bolts:boltBook(),boltWork:boltBook(null,true),scans:scanBook(),scanWork:scanBook(null,true),audio:true,music:67,fx:68,nodes:seedRecords(),cranes:craneLedger(),craneWork:[null,null,null],restarts:[0,0],handoffs:[0,0],patrols:[0,0],traces:[null,null],sails:[null,null],surveys:restoreSurvey(),relays:restoreRelays(),zero:restoreZero(),zeroMode:0,trim:restoreTrim(),trimMode:0,prime:restorePrime(),primeMode:0,links:restoreLinks(),loops:[null,null],service:restoreService(),marks:chapters.map(()=>0),cursor:0,active:false,
   launch:launchState(),rendezvous:rendezvousState(),deploy:deployState(),arm:armState(),live:orbitState(),map:networkState(),yard:yardState(),berth:drydock(),watches:watches(),archive:null,shifts:[null,null,null],best:[0,0,0]
 })
@@ -62,7 +63,7 @@ function restoreDispatch(saved,i){
         const c=integer(k.contract,0,blueprints.length-1,0)
         k={contract:c,...design(k,c)}
       }
-      invest(s,k,integer(id,0,sites.length-1,0))
+      invest(s,k,integer(id,0,sites.length-1,0),true)
     }
     s.orders=maxOrders(s).map((max,j)=>integer(orders?.[j],0,max,0))
   }
@@ -91,6 +92,7 @@ function restore(cached){
   for(const k of ['music','fx'])p[k]=integer(cached[k],0,100,p[k])
   p.far=restoreFleet(cached.far)
   p.nodes=seedRecords(cached.nodes)
+  p.until=checkpoint(cached.until)
   p.bolts=boltBook(cached.bolts)
   p.boltWork=boltBook(cached.boltWork,true)
   p.scans=scanBook(cached.scans)
@@ -217,6 +219,59 @@ function restore(cached){
     }
   }
   return p
+}
+// One writer per tab. An idle tab (including pagehide) may not replace a
+// newer flight. Merge independent sections only. Never splice two sorties,
+// a checkpoint or an in-progress campaign together at the field level.
+const linked=['active','cursor','marks',...chapters,'archive']
+function unpack(raw){
+  try{return restore(JSON.parse(raw||'null'))}catch{return defaults()}
+}
+export function flightStore(device){
+  const disk=()=>device||localStorage
+  const current=()=>disk().getItem(key)
+  let seen=null
+  try{seen=current()}catch{}
+  const profile=unpack(seen)
+  let last=JSON.stringify(profile)
+  let conflict=false
+  const changed=()=>{conflict=true;return false}
+  // Slot loads replace a complete flight, so their undo snapshot must
+  // still represent the active save. A stale tab can export a copy.
+  function fresh(){
+    try{return current()===seen&&!conflict}catch{return false}
+  }
+  function write(candidate=profile,replace=false){
+    try{
+      const raw=current(),local=JSON.stringify(candidate)
+      if(replace&&!fresh())return changed()
+      if(!replace&&local===last&&(seen===last||raw!==seen))return !conflict
+      let next=local
+      if(!replace&&raw!==seen){
+        if(raw===null)return changed()
+        const before=JSON.parse(last),after=JSON.parse(local),remote=JSON.parse(raw)
+        if(!remote||typeof remote!=='object'||Array.isArray(remote))return changed()
+        const incoming=JSON.parse(JSON.stringify(restore(remote)))
+        const touched=k=>JSON.stringify(before[k])!==JSON.stringify(after[k])
+        const different=k=>JSON.stringify(before[k])!==JSON.stringify(incoming[k])&&JSON.stringify(after[k])!==JSON.stringify(incoming[k])
+        const keys=Object.keys(after).filter(touched)
+        if(keys.some(different)||keys.some(k=>linked.includes(k))&&linked.some(different))return changed()
+        if(!keys.length)return true
+        for(const k of keys)remote[k]=after[k]
+        next=JSON.stringify(remote)
+      }
+      if(current()!==raw)return changed()
+      if(next!==raw)disk().setItem(key,next)
+      if(current()!==next)return changed()
+      last=local
+      // Keep the tab's snapshot whenever we preserved newer remote sections.
+      // Future changes there still require conflict detection.
+      seen=local
+      conflict=false
+      return true
+    }catch{return false}
+  }
+  return {profile,write,fresh,get conflict(){return conflict}}
 }
 function readSave(){
   try{return restore(JSON.parse(localStorage.getItem(key)||'null'))}catch{return defaults()}

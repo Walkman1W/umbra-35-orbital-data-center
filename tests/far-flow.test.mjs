@@ -96,3 +96,27 @@ test('FAR SHORE · deep links, controller ownership, inspector controls and alte
     assert.equal(s.inspect().view,'sunrise')
  }
 })
+
+test('FAR SHORE · Enter on Cancel must not throw away a partial launch',()=>{
+ const s=testRig({start:'#farshore-1'})
+ s.press('farNext','farBurn:go')
+ s.advance(1.6)
+ s.press('farBack','farRestart')
+ const saved=s.read().far
+ for(const code of ['Enter','Space']){
+   const target=s.target('farCancel')
+   assert.ok(target)
+   const event=new s.document.defaultView.Event('keydown',{bubbles:true,cancelable:true})
+   Object.assign(event,{code,key:code==='Space'?' ':code})
+   target.dispatchEvent(event)
+   assert.equal(event.defaultPrevented,false)
+   assert.ok(s.target('farConfirm'))
+   assert.deepEqual(s.read().far,saved)
+ }
+ s.key('Enter');s.key('Space')
+ assert.ok(s.target('farCancel'))
+ s.key('Escape')
+ assert.deepEqual(s.read().far,saved)
+ s.press('farResume')
+ assert.equal(s.inspect().view,'launch')
+})

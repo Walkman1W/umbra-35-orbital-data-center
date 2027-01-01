@@ -25,9 +25,36 @@ b,strong{font-weight:700}
 #space canvas:active{cursor:grabbing}
 #backup{display:none;background:#020711 url('./art/01-daybreak.png') 53% center/cover}
 .flat #backup{display:block}.flat canvas{display:none!important}
-#fallback{position:fixed;top:72px;left:50%;transform:translateX(-50%);color:var(--orange);font-size:12px}
-#splash{z-index:12;background:#020611;display:flex;align-items:center;justify-content:center;font:700 18px Space;letter-spacing:.28em;gap:9px}
-#splash i{border-radius:50%;border:1px solid #ffb77a24;border-top-color:#ffb77a;width:29px;height:29px;animation:turn 1s linear infinite}
+#fallback{position:fixed;top:70px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;max-width:94vw;color:#ffcca1;font:500 12px/1.3 Space,sans-serif;background:#060f20ed;padding:5px 6px 5px 14px;border-radius:6px;z-index:11}
+#fallback button{border:1px solid #fb8a4f6b;border-radius:4px;white-space:nowrap}
+#splash{z-index:12;color:#f5f9ff;background:#010206;display:block;isolation:isolate;--rim:clamp(28px,6vw,114px)}
+#splash .bootPhoto,#splash:before{position:absolute;inset:0;width:100%;height:100%;z-index:-2;object-fit:cover;object-position:55% 50%}
+#splash:before{content:'';z-index:-1;background:linear-gradient(180deg,#00050b44,transparent 38%,transparent 66%,#010913ed)}
+.bootType{position:absolute;top:11%;left:var(--rim);width:min(39vw,60vh)}
+.bootType .logotype{width:100%;display:block;fill:currentColor}
+.bootType strong{display:flex;align-items:center;gap:1.15em;margin-top:1.24em;color:#ffbe88;letter-spacing:.26em;font:500 clamp(11px,1.1vw,22px) var(--mono)}
+.bootType strong:after{content:'';flex:1;height:1px;background:#bbd4ef57}
+.bootMeter{position:absolute;bottom:max(7%,env(safe-area-inset-bottom));left:var(--rim);right:var(--rim)}
+.bootMeter>div{display:flex;justify-content:space-between;gap:10px;font:500 clamp(11px,.95vw,18px) var(--mono);letter-spacing:.1em;text-transform:uppercase;text-shadow:0 1px 6px #000}
+#partCount{color:#ffc398;white-space:nowrap}
+.bootMeter progress{display:block;width:100%;height:3px;margin-top:14px;appearance:none;border:0;background:#b8dfff38;color:var(--orange);accent-color:var(--orange)}
+.bootMeter progress::-webkit-progress-bar{background:transparent}
+.bootMeter progress::-webkit-progress-value{background:linear-gradient(90deg,#de8342,#ffe0b2);box-shadow:0 0 20px #fea565ad;transition:width .18s}
+.bootMeter progress::-moz-progress-bar{background:var(--orange)}
+.reloadScene{position:absolute;bottom:calc(100% + 14px);padding:9px 14px;background:#040e1de6;border:1px solid #fcb67c87;color:#ffca9c;text-decoration:none;border-radius:5px;animation:lateLink .01s 15s both}
+@keyframes lateLink{from{visibility:hidden}to{visibility:visible}}
+@media (max-aspect-ratio:13/10){
+ #splash .bootPhoto{object-position:72% center}
+ .bootType{width:min(74%,58vh);top:9%}
+}
+@media (orientation:portrait){
+ #splash .bootPhoto{height:min(68%,111vw);top:50%;transform:translateY(-50%);object-position:89% center;mask-image:linear-gradient(transparent,#000 12%,#000 85%,transparent)}
+ #splash:before{background:linear-gradient(180deg,#010206 15%,transparent 32%,transparent 60%,#010206 86%)}
+ .bootMeter>div{letter-spacing:.025em}
+}
+@media (min-aspect-ratio:2/1){
+ #splash .bootPhoto{object-fit:contain;object-position:90% center}
+}
 @keyframes turn{to{transform:rotate(360deg)}}
 @keyframes arrive{from{opacity:.08;transform:translateY(8px)}to{opacity:1;transform:none}}
 #veil,#labels,#nav,#foot,#content,#modeltools,#telemetry{pointer-events:none}
@@ -185,7 +212,7 @@ input[type=range]:disabled{opacity:.55;cursor:default}
 .photography #veil{background:none}
 .photography #foot{justify-content:center;gap:10px}
 .glass,.exitPhoto{background:var(--glass)}
-#toast{position:absolute;top:13%;left:34%;transform:translate(-50%,8px);opacity:0;transition:.26s;pointer-events:none;padding:11px 17px;z-index:6;border:1px solid var(--edge);font-size:14px;background:#081323ec;white-space:nowrap;color:#ffca91}
+#toast{position:absolute;top:13%;left:34%;transform:translate(-50%,8px);opacity:0;transition:.26s;pointer-events:none;padding:11px 17px;z-index:6;border:1px solid var(--edge);font-size:14px;background:#081323ec;white-space:normal;color:#ffca91;width:max-content;max-width:min(60vw,490px);line-height:1.45}
 #toast.show{opacity:1;transform:translate(-50%,0)}
 dialog{background:linear-gradient(135deg,#101d2c,#040b15);color:var(--ink);width:min(460px,94vw);max-width:94vw;max-height:91dvh;overflow:auto;scrollbar-width:thin;border:1px solid #b7cfe439;border-radius:5px;padding:0;box-shadow:0 30px 150px #0009}
 dialog[open]{animation:arrive .24s both}
@@ -313,7 +340,7 @@ dialog[data-type=art]{width:min(1200px,94vw);background:#050b14}
  .lens .segments button{padding:0 9px}
  .photography #foot{height:75px}
  .photography #foot button{white-space:nowrap;font-size:12px;padding:0 10px;gap:6px}
- #toast{top:16%;left:50%;font-size:12px}
+ #toast{top:16%;left:50%;font-size:12px;max-width:91vw}
  .thumbs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
  .artcaption,.artcaption small{font-size:11px}
  .artcaption small{display:none}
@@ -1310,6 +1337,13 @@ dialog[data-type=vault]{width:min(492px,94vw)}
 .logStatus>div+div{font-size:12px;color:var(--muted)}
 .slotMetrics,.saveSlot time,.slotPreview time{display:flex;align-items:center;gap:12px;font:500 12px var(--mono)}
 .slotMetrics span{display:flex;align-items:center;gap:5px;white-space:nowrap}
+.slotStory{font-size:12px;line-height:1.2;color:#99e4d3}
+.slotPreview{flex-wrap:wrap}
+.slotPreview .slotStory{flex-basis:100%}
+@media(max-width:422px){
+ .saveSlot .slotStory{font-size:11px}
+ .saveSlot time{white-space:normal;overflow-wrap:anywhere}
+}
 .slotMetrics svg{width:13px;height:13px;color:var(--teal)}
 .slotMetrics span+span svg{color:var(--orange)}
 .saveSlot{display:grid;grid-template-columns:22px minmax(0,1fr) repeat(2,62px);gap:9px;align-items:center;background:#9bc9f008;border:1px solid var(--edge);min-height:63px;padding:9px 10px}

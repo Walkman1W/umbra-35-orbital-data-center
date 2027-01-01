@@ -16,6 +16,9 @@ const rz=a=>new M().makeRotationZ(a)
 const at=(m,x=0,y=0,z=0)=>vec(x,y,z).applyMatrix4(m)
 const frame=(m,x,y,z)=>m.clone().multiply(translation(x,y,z))
 export const evaRoot=translation(4.9096,1.48,nose-22).multiply(ry(Math.PI/2))
+export function toolPose(row=0,opts={}){
+ return {row,turn:row,look:-.43*row,nod:-.063+.318*row,...opts}
+}
 export const evaToWorld=v=>v.clone().applyMatrix4(evaRoot)
 export const suit={thigh:.423,shin:.408,upper:.332,fore:.298,foot:-.912,sole:.141,heel:1.068,
     boot:.187,hip:.155,shoulder:.295,grip:.222,barY:.931,barZ:.244,fixture:-.372,

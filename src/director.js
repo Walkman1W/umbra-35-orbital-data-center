@@ -1,3 +1,4 @@
+import {sceneLoader} from './load-scenes.js'
 import {seedShot} from './seed-shot.js'
 import {seedSky} from './seed-drive.js'
 import {seedRig} from './seed-rig.js'
@@ -21,7 +22,7 @@ import {cameraBack} from './focus.js'
 import {arcLens} from './arc.js'
 import {railRig} from './rail-rig.js'
 import {evaRig} from './eva-rig.js'
-import {evaSky,evaShot} from './eva-shots.js'
+import {evaSky,evaShot,toolSky} from './eva-shots.js'
 import {evaToWorld} from './eva-drive.js'
 import {railGate,railShot,railSky} from './rail-shots.js'
 import {carAt} from './rail-drive.js'
@@ -33,7 +34,7 @@ import {tugTarget} from './mover.js'
 import {sailFrame,addRollers,sailShot,sailLayout} from './array-rig.js'
 import {manifold,thermalShot,thermalLayout,sampleDial} from './manifold.js'
 import {coldRig,coldShot} from './cold-rig.js'
-import {moteRig,moteShot} from './mote-rig.js'
+import {moteRig,moteShot,moteCenter,mimoSky,slate} from './mote-rig.js'
 import {bayZ} from './berth.js'
 import {shadowCache,shadowKey} from './shadows.js'
 import {framePanel} from './metrics.js'
@@ -42,6 +43,8 @@ import {frames} from './portraits.js'
 import {armLens,assemblyFrame} from './grip-rig.js'
 import {firstLight,nose} from './firstlight.js'
 import {prepareSelection} from './picking.js'
+import {storyShot} from './until-scene.js'
+import {makeGuides,consoleSpace} from './until-guides.js'
 import {dawnShot,dawnFrame,dawnReel,planTransfer,frameAlong,meridianTracks,meridianZoom,behindStation} from './shots.js'
 import {skyDome,globalMaps,solarDisc} from './horizon.js'
 import {createEarth} from './earth.js'
@@ -83,7 +86,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   const planetMaps=surface?.world??globalMaps()
   const horizon=skyDome(scene,cam,renderer,background.uniforms,planetMaps)
   scene.environment=environment(renderer)
-  let lost=false,disposed=false,loaded=false,receiverState=''
+  let lost=false,disposed=false,loaded=false,receiverState='',hardware=null
   const map=lightMap(false,surface?.createCanvas)
   const sat=createStation()
   const fleet=finale(scene,sat,map,()=>kite?.swarm)
@@ -95,6 +98,8 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   let followMast=false,mastRise=0
   let eva=null,lastRoof=null,rooftop=null,seed=null,cabin=null,tern=null,echo=null,kite=null,tide=null,shipyard=null,flagship=null,inspector=null,cabinet=null,junction=null,rollers=null,currentFov=38,rail=false
   const premium=d=>!!flagship&&(['sunrise','home','rendezvous','deploy','arm','live','yard','outpost','berth'].includes(d.view)||d.view==='film'&&d.film>=filmCuts[0])
+  // The tool camera is shared. Only the acting rig needs to be present.
+  const activeEVA=d=>d.eva&&(d.eva.mimo?inspector:eva)
   const normalRim=vec(-19,4,-27)
   const worldSun=vec()
   for(const s of [-1,1]){
@@ -150,6 +155,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   }
   orbitAxis()
   const select=new T.Raycaster()
+  const guides=makeGuides()
   let press=null,flight=null,auto=true,photo=false,oldQuality='',lastFrame=0
   let globe=null,rocket=null,arm=null,dock=null,eyes=null,dirty=true
   let armSpace={freeWidth:1,freeHeight:1}
@@ -186,8 +192,9 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   function fit(instant=false){
     const d=read(),m=mobile(),home=d.view==='home',tour=d.view==='tour',isMap=d.view==='map'
     if(!surface&&flagship&&!echo&&(d.preview?.arc||d.echo||d.kite&&!navigator.connection?.saveData))acquireReceiver()
+    if(flagship&&hardware&&!hardware.request(d))return
     const sunrise=d.view==='sunrise'||!!d.berth?.film
-    const noHud=d.exhibit||home||tour||photo||d.view==='film'||sunrise||!!d.preview||surface?.clean
+    const noHud=!!d.story||d.exhibit||home||tour||photo||d.view==='film'||sunrise||!!d.preview||surface?.clean
     const slim=h<=550&&w>h
     const panel=slim?Math.min(w*.47,390):Math.min(396,w*.373)+Math.min(54,w*.032)
     const stageWidth=m||noHud?w:w-panel
@@ -198,6 +205,11 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     if(d.view==='film')gx=gy=0
     if(d.view==='arm')armSpace={freeWidth:stageWidth/w,freeHeight:available/h}
     if(sunrise){gx=d.cold?.panel&&slim&&!d.cold.clean?-(w<626?.239:.208)*w:0;gy=d.cold?.panel&&slim&&!d.cold.clean?.019*h:d.cold?d.cold.clean?0:-(m?.103:slim?.075:.069)*h:d.mote?-(m?.114:slim?.049:.064)*h:d.reel?0:d.handoff?-(m?.175:slim?.125:.115)*h:d.restart?-(m?.148:slim?.075:.056)*h:m&&!photo?-h*.08:0}
+    if(d.story){
+      const movie=d.story.cinema,space=consoleSpace(w,h),portrait=space.portrait
+      gx=movie?0:space.x
+      gy=movie?-h*.031:portrait?d.mote&&h>=748?-h*.112:-Math.min(h*.188,166):slim?0:-h*.009
+    }
     if(d.cross){
       const space=crossSpace(d.cross,w,h,!!surface?.clean||d.cross.clean||photo)
       gx=space.dx;gy=space.dy
@@ -214,7 +226,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
       gx=0
       gy=((d.kite??d.limen??d.tern??d.palisade).clean||surface?.clean||photo)?0:h*kiteLayout(w,h)
     }
-    if(d.seed||d.gantry||d.cupola||d.roof||d.eva){gx=gy=0}
+    if(d.seed||d.gantry||d.cupola||d.roof||d.eva&&!d.story){gx=gy=0}
     if(d.roof)lastRoof=d.roof.command.s
     if(d.roof?.live||d.eva?.live){
        const gate=railGate(w,h,!!surface?.clean||(d.eva||d.roof).clean||photo)
@@ -306,8 +318,8 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     const radius=Math.max(sx/spanX,sy/spanY)*h/(2*Math.tan(19*rad))
     const c=vec(...p),dest=vec(...dir).setLength(radius).add(c)
     let nextFov=38
-    if(sunrise||home&&flagship){
-      const newPose=d.eva&&eva?evaShot(d.eva,cam.aspect,!!surface?.clean||d.eva.clean||photo,w,h):d.roof&&rooftop?railShot(d.roof,cam.aspect,!!surface?.clean||d.roof.clean||photo,w,h):d.seed&&seed?seedShot(d.seed,cam.aspect,!!surface?.clean||d.seed.clean||photo,w,h):d.gantry?cranePose(d.gantry,cam.aspect,!!surface?.clean||d.gantry.clean||photo,w,h):d.cupola?cupolaShot(d.cupola,cam.aspect):d.palisade&&flagship?.palisade?plateShot(d.palisade,cam.aspect,!!surface?.clean||d.palisade.clean||photo,w,h):d.tern&&tern?ternShot(d.tern,cam.aspect,!!surface?.clean||d.tern.clean||photo):d.limen?limenShot(d.limen,cam.aspect,!!surface?.clean||d.limen.clean||photo,w,h):d.cross?crossShot(d.cross,w,h,!!surface?.clean||d.cross.clean||photo):d.formation?groupShot(d.formation,cam.aspect,!!surface?.clean||d.formation.clean||photo,h,w):d.echo?.link?linkShot(d.echo,w,h,!!surface?.clean,receiverLayout):d.echo&&echo?echoShot(d.echo,cam.aspect,!!surface?.clean||d.echo.clean||photo):d.kite&&kite?kiteShot(d.kite,cam.aspect,!!surface?.clean||d.kite.clean||photo):d.survey&&tide?surveyShot(d.survey,w,h,!!surface?.clean||d.survey.clean):followMast?tideShot(cam.aspect,'imager',{},d.phase):focus==='imager'&&!tide?dawnShot('thermal',cam.aspect):d.sail?sailShot(d.sail,cam.aspect,!!surface?.clean||d.sail.clean,h):d.thermo?thermalShot(d.thermo,cam.aspect,!!surface?.clean||d.thermo.clean,h):d.cold?coldShot(d.cold,cam.aspect,!!surface?.clean||d.cold.clean):d.mote?moteShot(d.mote,cam.aspect,d.reduce,!!surface?.clean):d.reel&&!photo?dawnReel(d.phase,cam.aspect,true):dawnShot(focus,cam.aspect,rail?d.phase:null,true,d.view==='sunrise'&&!d.restart&&!d.handoff&&!d.preview&&!photo)
+    if(d.story||sunrise||home&&flagship){
+      const newPose=d.story?storyShot(d,cam.aspect,w,h):activeEVA(d)?evaShot(d.eva,cam.aspect,!!surface?.clean||d.eva.clean||photo,w,h):d.roof&&rooftop?railShot(d.roof,cam.aspect,!!surface?.clean||d.roof.clean||photo,w,h):d.seed&&seed?seedShot(d.seed,cam.aspect,!!surface?.clean||d.seed.clean||photo,w,h):d.gantry?cranePose(d.gantry,cam.aspect,!!surface?.clean||d.gantry.clean||photo,w,h):d.cupola?cupolaShot(d.cupola,cam.aspect):d.palisade&&flagship?.palisade?plateShot(d.palisade,cam.aspect,!!surface?.clean||d.palisade.clean||photo,w,h):d.tern&&tern?ternShot(d.tern,cam.aspect,!!surface?.clean||d.tern.clean||photo):d.limen?limenShot(d.limen,cam.aspect,!!surface?.clean||d.limen.clean||photo,w,h):d.cross?crossShot(d.cross,w,h,!!surface?.clean||d.cross.clean||photo):d.formation?groupShot(d.formation,cam.aspect,!!surface?.clean||d.formation.clean||photo,h,w):d.echo?.link?linkShot(d.echo,w,h,!!surface?.clean,receiverLayout):d.echo&&echo?echoShot(d.echo,cam.aspect,!!surface?.clean||d.echo.clean||photo):d.kite&&kite?kiteShot(d.kite,cam.aspect,!!surface?.clean||d.kite.clean||photo):d.survey&&tide?surveyShot(d.survey,w,h,!!surface?.clean||d.survey.clean):followMast?tideShot(cam.aspect,'imager',{},d.phase):focus==='imager'&&!tide?dawnShot('thermal',cam.aspect):d.sail?sailShot(d.sail,cam.aspect,!!surface?.clean||d.sail.clean,h):d.thermo?thermalShot(d.thermo,cam.aspect,!!surface?.clean||d.thermo.clean,h):d.cold?coldShot(d.cold,cam.aspect,!!surface?.clean||d.cold.clean):d.mote?moteShot(d.mote,cam.aspect,d.reduce,!!surface?.clean):d.reel&&!photo?dawnReel(d.phase,cam.aspect,true):dawnShot(focus,cam.aspect,rail?d.phase:null,true,d.view==='sunrise'&&!d.restart&&!d.handoff&&!d.preview&&!photo)
       dest.copy(newPose.pos);c.copy(newPose.look);nextFov=newPose.fov
       if(surface&&d.framing){
         dest.copy(d.framing.pos);c.copy(d.framing.look);nextFov=d.framing.fov
@@ -330,7 +342,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
        limitCloseup(d.cross.camera,c)
     }
     controls.enablePan=photo
-    controls.enabled=!!d.exhibit||photo||!d.echo?.link?.finder&&!d.survey&&!d.armEye&&!d.sail&&!d.thermo&&!d.cold&&!d.mote&&!d.preview&&d.view!=='film'&&d.view!=='launch'&&!d.tracking
+    controls.enabled=!!d.exhibit||photo||!d.echo?.link?.finder&&!d.survey&&!d.armEye&&!d.sail&&!d.thermo&&!d.cold&&!d.mote&&!d.story?.cinema&&!d.preview&&d.view!=='film'&&d.view!=='launch'&&!d.tracking
     auto=home
     const snap=placing||instant||!!d.eva||!!d.roof||!!d.seed||!!d.gantry||!!d.cupola||!!d.palisade||!!d.tern||!!d.limen||!!d.cross||!!d.formation||!!d.echo||!!d.kite||!!d.survey||!!d.armEye||!!d.sail||!!d.thermo||!!d.cold||!!d.mote||d.reel||lastKey!==d.view&&(sunrise||lastKey==='sunrise'||home||lastKey==='home')||d.view==='film'||lastKey==='film'||d.reduce||isMap||d.view==='launch'||lastKey==='launch'||lastKey==='map'
     if(snap){
@@ -343,7 +355,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
       flight={from:cam.position.clone(),start:controls.target.clone(),to:dest,c,age:0,duration:sunrise?1.28:.94,firstFov:currentFov,nextFov}
       // The operator may start inside the open hatch after zooming.
       // Cut directly to a safe pose if no continuous corridor exists.
-      if(sunrise&&!planTransfer(flight)){
+      if((sunrise||d.story)&&!planTransfer(flight)){
         flight=null;currentFov=nextFov;cam.position.copy(dest);controls.target.copy(c);x=gx;y=gy
         controls.update()
       }
@@ -380,6 +392,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   function render(now,dt,job){
     if(lost||disposed||printing&&!job)return
     const d=read()
+    if(flagship&&hardware&&!hardware.request(d))return
     if(!surface&&d.echo&&!echo&&flagship)return
     if(!dirty&&d.quality===0&&now-lastFrame<31&&d.view!=='launch')return
     dirty=false;lastFrame=now
@@ -408,7 +421,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
 
     const ship=rocket?.(d,d.preview?.elapsed??elapsed,t,cam.aspect,mobile())
     const manual=dock?.(d,t,cam.aspect,mobile(),photo,d.preview||surface?.clean?1:1+Math.max(0,.153*(1-ramp(568,938,w))))
-    const changedEva=eva?.update(d.eva)
+    const changedEva=eva?.update(d.eva?.mimo?null:d.eva)
     const changedRoof=rooftop?.update(d)
     if(d.roof&&!d.roof.rail&&!photo&&lastRoof!=null&&!placing){
        const shift=lastRoof-d.roof.command.s
@@ -446,7 +459,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
       else{cam.position.y+=delta;controls.target.y+=delta}
     }
     const wrist=d.view==='arm'&&d.armEye&&!photo&&!d.preview&&d.arm?armLens(d.arm,d.armEye,cam.aspect,{...armSpace,clean:!!d.exhibit||!!surface?.clean,offset:newHull}):null
-    let exact=d.eva?.rail&&eva&&!photo?evaShot(d.eva,cam.aspect,!!surface?.clean||d.eva.clean,w,h):d.roof?.rail&&rooftop&&!photo?railShot(d.roof,cam.aspect,!!surface?.clean||d.roof.clean,w,h):d.seed?.rail&&seed&&!photo?seedShot(d.seed,cam.aspect,!!surface?.clean||d.seed.clean,w,h):d.gantry?.rail&&!photo?cranePose(d.gantry,cam.aspect,!!surface?.clean||d.gantry.clean,w,h):d.cupola?.rail&&!photo?cupolaShot(d.cupola,cam.aspect):d.palisade?.rail&&flagship?.palisade&&!photo?plateShot(d.palisade,cam.aspect,!!surface?.clean||d.palisade.clean,w,h):d.tern?.rail&&tern&&!photo?ternShot(d.tern,cam.aspect,!!surface?.clean||d.tern.clean):d.limen?.rail&&!photo?limenShot(d.limen,cam.aspect,!!surface?.clean||d.limen.clean,w,h):d.cross?.rail&&!photo?crossShot(d.cross,w,h,!!surface?.clean||d.cross.clean):d.formation?.rail&&!photo?groupShot(d.formation,cam.aspect,!!surface?.clean||d.formation.clean,h,w):land&&d.echo.link&&d.echo.follow?linkShot(d.echo,w,h,!!surface?.clean,receiverLayout):land&&(d.echo.rail||d.echo.follow)&&!photo?echoShot(d.echo,cam.aspect,!!surface?.clean||d.echo.clean):kite&&d.kite?.rail&&!photo?kiteShot(d.kite,cam.aspect,!!surface?.clean||d.kite.clean):d.survey&&tide?surveyShot(d.survey,w,h,!!surface?.clean||d.survey.clean):d.tideLens?tideShot(cam.aspect,'imager',d.tideLens,d.phase):wrist?wrist:d.preview?.arc?arcLens(d,cam.aspect):d.preview?.inspection?inspectionLens(d,cam.aspect):d.sail?sailShot(d.sail,cam.aspect,!!surface?.clean||d.sail.clean,h):d.thermo?thermalShot(d.thermo,cam.aspect,!!surface?.clean||d.thermo.clean,h):d.cold?coldShot(d.cold,cam.aspect,!!surface?.clean||d.cold.clean):d.mote?moteShot(d.mote,cam.aspect,d.reduce,!!surface?.clean):d.preview?previewPose(d,cam.aspect,movie||manual||ship):movie||manual||ship||(!flight&&tracking)
+    let exact=d.story?.cinema?storyShot(d,cam.aspect,w,h):d.eva?.rail&&activeEVA(d)&&!photo?evaShot(d.eva,cam.aspect,!!surface?.clean||d.eva.clean,w,h):d.roof?.rail&&rooftop&&!photo?railShot(d.roof,cam.aspect,!!surface?.clean||d.roof.clean,w,h):d.seed?.rail&&seed&&!photo?seedShot(d.seed,cam.aspect,!!surface?.clean||d.seed.clean,w,h):d.gantry?.rail&&!photo?cranePose(d.gantry,cam.aspect,!!surface?.clean||d.gantry.clean,w,h):d.cupola?.rail&&!photo?cupolaShot(d.cupola,cam.aspect):d.palisade?.rail&&flagship?.palisade&&!photo?plateShot(d.palisade,cam.aspect,!!surface?.clean||d.palisade.clean,w,h):d.tern?.rail&&tern&&!photo?ternShot(d.tern,cam.aspect,!!surface?.clean||d.tern.clean):d.limen?.rail&&!photo?limenShot(d.limen,cam.aspect,!!surface?.clean||d.limen.clean,w,h):d.cross?.rail&&!photo?crossShot(d.cross,w,h,!!surface?.clean||d.cross.clean):d.formation?.rail&&!photo?groupShot(d.formation,cam.aspect,!!surface?.clean||d.formation.clean,h,w):land&&d.echo.link&&d.echo.follow?linkShot(d.echo,w,h,!!surface?.clean,receiverLayout):land&&(d.echo.rail||d.echo.follow)&&!photo?echoShot(d.echo,cam.aspect,!!surface?.clean||d.echo.clean):kite&&d.kite?.rail&&!photo?kiteShot(d.kite,cam.aspect,!!surface?.clean||d.kite.clean):d.survey&&tide?surveyShot(d.survey,w,h,!!surface?.clean||d.survey.clean):d.tideLens?tideShot(cam.aspect,'imager',d.tideLens,d.phase):wrist?wrist:d.preview?.arc?arcLens(d,cam.aspect):d.preview?.inspection?inspectionLens(d,cam.aspect):d.sail?sailShot(d.sail,cam.aspect,!!surface?.clean||d.sail.clean,h):d.thermo?thermalShot(d.thermo,cam.aspect,!!surface?.clean||d.thermo.clean,h):d.cold?coldShot(d.cold,cam.aspect,!!surface?.clean||d.cold.clean):d.mote?moteShot(d.mote,cam.aspect,d.reduce,!!surface?.clean):d.preview?previewPose(d,cam.aspect,movie||manual||ship):movie||manual||ship||(!flight&&tracking)
     if(d.exhibit){
       // The authored cut supplies the initial pose once. Subsequent
       // frames stay on the inspection orbit, including launch and arm.
@@ -462,16 +475,16 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
       flight.to.copy(tracking.pos);flight.c.copy(tracking.look)
     }
     if(exact){
-      if(movie||d.eva||d.roof||d.seed||d.gantry||d.cupola||d.palisade||d.tern||d.limen||d.cross||d.formation||d.echo||d.kite||d.survey||d.tideLens||wrist||d.preview||d.mote||d.sail||d.thermo||d.cold)currentFov=exact.fov??38
+      if(d.story||movie||d.eva||d.roof||d.seed||d.gantry||d.cupola||d.palisade||d.tern||d.limen||d.cross||d.formation||d.echo||d.kite||d.survey||d.tideLens||wrist||d.preview||d.mote||d.sail||d.thermo||d.cold)currentFov=exact.fov??38
       else if(tracking)currentFov=tracking.fov
       cam.position.copy(exact.pos)
       controls.target.copy(exact.look)
       // A rehearsal can change axis without re-creating OrbitControls.
       // In particular the -Z bearing axis cannot leak onto the mountain.
       if(d.preview)cam.up.set(0,1,0)
-      if(d.cupola&&exact.up)cam.up.copy(exact.up)
+      if((d.cupola||d.mote)&&exact.up)cam.up.copy(exact.up)
       cam.lookAt(exact.look)
-      if(d.cupola)cam.up.set(0,1,0)
+      if(d.cupola||d.mote)cam.up.set(0,1,0)
     }else{
       if(flight){
         flight.age+=dt
@@ -535,11 +548,11 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     const solarTarget=movie?.day??d.day??1
     light=d.exhibit||d.reduce||movie||d.preview||photo?solarTarget:mix(light,solarTarget,1-Math.exp(-dt*3.95))
     const twilight=ship?1-ship.v:0
-    const depth=d.eva?2.36:d.roof?4.711:d.seed?3.48:closePanel?2.17:d.echo?.link?.optic?13.7:land?9.67:d.tern?9.48:d.limen?.trim?21:d.limen?.camera===4?24:d.limen?9.34:d.cross?9.67:closeRelay||d.kite?12.6:ship?75:d.view==='rendezvous'?58:48
+    const depth=d.mote?3.954:d.eva?2.36:d.roof?4.711:d.seed?3.48:closePanel?2.17:d.echo?.link?.optic?13.7:land?9.67:d.tern?9.48:d.limen?.trim?21:d.limen?.camera===4?24:d.limen?9.34:d.cross?9.67:closeRelay||d.kite?12.6:ship?75:d.view==='rendezvous'?58:48
     // The ground telescope and aft deck share a 9.67 m shadow extent
     // but require different surface offsets. A cut can keep the projection.
-    sun.shadow.normalBias=d.eva?.0011:d.roof?.0013:d.seed?.0015:closePanel?.0017:land?.004:(d.tern||d.cross||d.kite||d.limen||closeRelay)?.006:.024
-    sun.shadow.bias=d.eva?-.0000031:d.roof?-.000004:d.seed?-.0000043:closePanel?-.0000036:land?-.000016:(d.tern||d.cross||d.kite||d.limen||closeRelay)?-.000027:-.000105
+    sun.shadow.normalBias=d.mote?.00123:d.eva?.0011:d.roof?.0013:d.seed?.0015:closePanel?.0017:land?.004:(d.tern||d.cross||d.kite||d.limen||closeRelay)?.006:.024
+    sun.shadow.bias=d.mote?-.0000035:d.eva?-.0000031:d.roof?-.000004:d.seed?-.0000043:closePanel?-.0000036:land?-.000016:(d.tern||d.cross||d.kite||d.limen||closeRelay)?-.000027:-.000105
     if(sun.shadow.camera.right!==depth){
       Object.assign(sun.shadow.camera,{left:-depth,right:depth,top:depth,bottom:-depth,near:5,far:282})
       sun.shadow.camera.updateProjectionMatrix()
@@ -670,7 +683,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
         ratio=1;flareAxis=direction;visibility=1
         firstLightRig(scene,renderer,rig,direction,frame,1,false,incidentMeter(cam,direction,1))
       }else if(dawn){
-        const {frame,azimuth}=d.eva&&eva?evaSky(photo?lens.tilt:0):d.roof&&rooftop?railSky(photo?lens.tilt:0):d.seed&&seed?seedSky(photo?lens.tilt:0):d.gantry?gantrySky(photo?lens.tilt:0):d.cupola?cockpitSky(cam.aspect,photo?lens.tilt:0):d.tern&&tern?ternSky(cam.aspect,d.tern.tilt):d.limen?limenSky(cam.aspect,d.limen.tilt,d.limen.trim):d.formation?groupSky(cam.aspect,d.formation.tilt):movie?.celestial?movie.celestial:d.kite?kiteSky(cam.aspect,photo?lens.tilt:0):d.sail?sailFrame(d.sail.trim,cam.aspect):dawnFrame(home,cam.aspect,photo?lens.tilt:0)
+        const {frame,azimuth}=d.mote?mimoSky(photo?lens.tilt:0):d.eva?.mimo?toolSky(photo?lens.tilt:0):d.eva&&eva?evaSky(photo?lens.tilt:0):d.roof&&rooftop?railSky(photo?lens.tilt:0):d.seed&&seed?seedSky(photo?lens.tilt:0):d.gantry?gantrySky(photo?lens.tilt:0):d.cupola?cockpitSky(cam.aspect,photo?lens.tilt:0):d.tern&&tern?ternSky(cam.aspect,d.tern.tilt):d.limen?limenSky(cam.aspect,d.limen.tilt,d.limen.trim):d.formation?groupSky(cam.aspect,d.formation.tilt):movie?.celestial?movie.celestial:d.kite?kiteSky(cam.aspect,photo?lens.tilt:0):d.sail?sailFrame(d.sail.trim,cam.aspect):dawnFrame(home,cam.aspect,photo?lens.tilt:0)
         const direction=horizon.set(frame,azimuth,phase,d.quality,lens)
         if(d.focus==='meridian'&&meridianTracks[d.meridian]){
            const {lon,lat}=meridianTracks[d.meridian]
@@ -679,7 +692,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
         ratio=solarDisc(phase);flareAxis=direction;visibility=ratio
         firstLightRig(scene,renderer,rig,direction,frame,ratio,home,(photo?lens.exposure:1)*incidentMeter(cam,direction,ratio))
       }
-      if(d.eva&&eva){
+      if(activeEVA(d)){
          sun.target.position.copy(evaToWorld(vec(0,.09,.654)))
          sun.position.add(sun.target.position)
          edge.position.set(.75,4.26,2.24)
@@ -689,6 +702,16 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
          blue.intensity=.176-.087*ratio
          fill.intensity=.102+.066*(1-ratio)
          scene.environmentIntensity=.183+.047*ratio
+         if(d.eva.mimo){
+            edge.position.set(-4.12,1.405,-.601)
+            edge.color.setRGB(1,.592,.273)
+            edge.intensity=.903+.33*ratio
+            blue.position.set(2.267,1.113,1.629)
+            blue.intensity=1.48
+            fill.intensity=.096
+            scene.environmentIntensity=.237+.143*ratio
+            renderer.toneMappingExposure*=.899
+         }
          sun.intensity*=.842
          renderer.toneMappingExposure*=1.043+.521*(1-ratio)
       }
@@ -783,8 +806,29 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
         scene.environmentIntensity=.367+.081*dark
         renderer.toneMappingExposure*=1.068+.47*dark
       }
+      if(d.mote){
+        const centre=moteCenter(d.mote)
+        sun.position.sub(sun.target.position).add(centre)
+        sun.target.position.copy(centre)
+        edge.position.set(-4,2.85,-4.33)
+        edge.color.setRGB(1,.648,.394)
+        edge.intensity=.48+ratio*1.051
+        blue.position.set(-2.78,-1.47,3.61)
+        blue.intensity=.587-.162*ratio
+        fill.intensity=.214+.046*(1-ratio)
+        scene.environmentIntensity=.469+.243*ratio
+        renderer.toneMappingExposure*=1.018+.229*(1-ratio)
+        if(slate(d.mote)){
+          blue.position.set(-1.77,1.59,3.871)
+          blue.intensity=.671
+          edge.position.set(2.762,1.145,2.76)
+          edge.intensity=1.021
+          edge.color.setRGB(1,.839,.672)
+        }
+      }
       worldSun.subVectors(sun.position,sun.target.position)
       const dynamic=flagship.adjust(movie?.gears?{...d,...movie.gears}:d,t,dt,worldSun,ratio)
+      if(d.story?.mark&&!surface&&!photo)guides(d.story,cam,flagship.batches,w,h)
       const optical=flagship.cross?.update(d,t,cam)
       const trackingLand=tide?.update(movie?.celestial?{...d,phase}:d,cam)
       shipyard?.update(d,t)
@@ -824,7 +868,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
        visibility*=cabin.update(d.cupola,cam,worldSun,visibility)??1
     }
     const cinematic=fx&&(newHull||isPad)&&d.quality>0
-    if(eva&&d.eva)eva.reflect(renderer,cabinet,d.eva,d.quality)
+    if(eva&&d.eva&&!d.eva.mimo)eva.reflect(renderer,cabinet,d.eva,d.quality)
     const wet=land?!d.echo.link?.finder&&echo.wet(scene,renderer,cam,d.quality):ship?.near&&ship.wet(scene,renderer,cam,[background.mesh,ship.sky],d.quality)
     let metrics
     if(cinematic){
@@ -918,7 +962,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     const d=read()
     const down=press
     press=null
-    if(d.exhibit||(d.tern||d.limen||d.kite||d.echo||d.cross)&&!photo||d.survey||d.armEye||d.sail||d.mote||d.preview||!down||e.pointerId!==down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
+    if(d.story||d.exhibit||(d.tern||d.limen||d.kite||d.echo||d.cross)&&!photo||d.survey||d.armEye||d.sail||d.mote||d.preview||!down||e.pointerId!==down[2]||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return
     if(photo)return focusAt(e.clientX/w,e.clientY/h)
     if(!['home','tour','deploy','live','yard','lab','sunrise','berth'].includes(d.view))return
     select.setFromCamera(new T.Vector2(e.clientX/w*2-1,-e.clientY/h*2+1),cam)
@@ -983,6 +1027,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
   function dispose(){
     if(disposed||surface)return
     disposed=true
+    hardware?.dispose()
     window.removeEventListener('resize',resize)
     canvas.removeEventListener('webglcontextlost',suspend)
     canvas.removeEventListener('webglcontextrestored',restore)
@@ -999,45 +1044,92 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     canvas.addEventListener('webglcontextrestored',restore)
   }
   const load=surface?.model??model
+  const mount={
+    cupola(skiff){cabin=cupolaRig(scene,skiff,surface?.createCanvas)},
+    relay(swarm,flock){
+      if(swarm)kite=flagship.kite=kiteRig(scene,flagship,swarm,horizon.uniforms,flock,surface?.createCanvas)
+      if(kite)prepareSelection([...Object.values(kite.batches),kite.swarm].map(batch=>({batch})))
+    },
+    roof(rover){
+      if(rover)rooftop=flagship.roof=railRig(flagship,rover,horizon.uniforms)
+      if(rooftop)prepareSelection(rooftop.batches)
+    },
+    eva(suit){
+      if(suit)eva=flagship.eva=evaRig(flagship,suit,horizon.uniforms)
+      if(eva)prepareSelection(eva.batches)
+    },
+    assembly(frame,crane){
+      shipyard=flagship.shipyard=berthRig(flagship,frame,surface?.createCanvas,crane)
+      if(shipyard.machines)prepareSelection(shipyard.machines.batches)
+      prepareSelection(shipyard.batches)
+    },
+    mimo(unit,keyAsset){inspector=moteRig(flagship,unit,map,horizon.uniforms,keyAsset)},
+    transport(r,limen,visitor){
+      rocket=flightRig(scene,r,map,surface)
+      dock=contact(scene,r,map,flagship,limen)
+      tern=flagship.tern=ternRig(scene,r,flagship,visitor,map)
+    },
+    seed(grain){seed=flagship.seed=seedRig(scene,flagship,grain,horizon.uniforms)}
+  }
+  // The studio inspects the whole scene graph immediately after assembly.
+  // In play, request just the active hardware alongside the common station.
+  if(!surface){
+    hardware=sceneLoader(load,mount,state=>{
+      if(state==='ready'&&!lost){requireDepth.invalidate();fit(true)}
+      onDisplay?.('hardware-'+state)
+    })
+    hardware.preload(read())
+  }
+  const detail=name=>load(name).catch(()=>null)
+  let done=0,total=0
+  const station=(name,optional=false)=>{
+    const pending=optional?detail(name):load(name)
+    if(surface)return pending
+    total++
+    return pending.then(part=>{
+      if(!disposed)onDisplay?.('station-'+(++done)+'-'+total)
+      return part
+    })
+  }
+  const studio=surface?Promise.all([
+    load('aurora'),load('keel'),load('mimo').catch(()=>load('mote')),detail('kite'),detail('flock'),
+    detail('limen'),detail('tern'),detail('cupola'),detail('gantry'),detail('seed'),detail('rail'),detail('eva'),load('mimokey')
+  ]):[]
   Promise.all([
-    load('arm'),load('aurora'),load('sunrise'),load('keel'),load('mote'),load('coldplate'),
-    load('manifold'),load('mandrel'),load('grip').catch(()=>null),load('tide').catch(()=>null),
-    load('kite').catch(()=>null),surface?.plates?.pacific?load('echo'):null,
+    station('arm'),station('sunrise'),station('coldplate'),station('manifold'),station('mandrel'),station('grip',true),station('tide',true),
+    surface?.plates?.pacific?load('echo'):null,
     surface?surface.plates?.polyimide:echoTexture('polyimide').catch(()=>null),
-    load('closed').catch(()=>null),load('flock').catch(()=>null),load('crosslink').catch(()=>null),load('vernier').catch(()=>null),load('limen').catch(()=>null),load('tern').catch(()=>null),load('palisade').catch(()=>null),
-    surface?surface.plates?.ceramic:echoTexture('ceramic').catch(()=>null),
-    load('cupola').catch(()=>null),load('gantry').catch(()=>null),load('seed').catch(()=>null),load('rail').catch(()=>null),load('eva').catch(()=>null)
-  ]).then(([a,r,hero,frame,unit,cold,loop,tapes,coupler,scope,swarm,terminal,sheet,closed,flock,heads,bearing,limen,visitor,hoses,ceramic,skiff,crane,grain,rover,suit])=>{
+    station('closed',true),station('crosslink',true),station('vernier',true),station('palisade',true),
+    surface?surface.plates?.ceramic:echoTexture('ceramic').catch(()=>null),studio
+  ]).then(([a,hero,cold,loop,tapes,coupler,scope,terminal,sheet,closed,heads,bearing,hoses,ceramic,kit])=>{
     if(disposed)return
-    cabin=cupolaRig(scene,skiff,surface?.createCanvas)
+    const [r,frame,unit,swarm,flock,limen,visitor,skiff,crane,grain,rover,suit,keyAsset]=kit
+    if(surface)mount.cupola(skiff)
     flagship=firstLight(scene,hero,a.clone(true),map,background.uniforms,surface?.createCanvas,coupler,sheet,ceramic)
     // Indexed by local vertices only. Rigid pivots, animated instance
     // matrices and the station attitude are evaluated at pick time.
     if(terminal)echo=flagship.echo=echoRig(scene,terminal,surface.plates.pacific,surface.plates.basalt)
-    if(swarm)kite=flagship.kite=kiteRig(scene,flagship,swarm,horizon.uniforms,flock,surface?.createCanvas)
-    if(kite)prepareSelection([...Object.values(kite.batches),kite.swarm].map(batch=>({batch})))
+    if(surface)mount.relay(swarm,flock)
     if(scope)tide=flagship.tide=tideRig(flagship,scope,horizon.uniforms)
     rollers=flagship.rollers=addRollers(flagship,tapes)
     if(heads)flagship.cross=crossRig(flagship,heads,horizon.uniforms)
     flagship.vernier=vernierRig(flagship,bearing)
     flagship.palisade=palisadeRig(flagship,hoses)
     prepareSelection(flagship.batches)
-    if(rover)rooftop=flagship.roof=railRig(flagship,rover,horizon.uniforms)
-    if(rooftop)prepareSelection(rooftop.batches)
-    if(suit)eva=flagship.eva=evaRig(flagship,suit,horizon.uniforms)
-    if(eva)prepareSelection(eva.batches)
-    shipyard=flagship.shipyard=berthRig(flagship,frame,surface?.createCanvas,crane)
-    if(shipyard.machines)prepareSelection(shipyard.machines.batches)
-    prepareSelection(shipyard.batches)
-    inspector=moteRig(flagship,unit,map,background.uniforms)
+    if(surface){
+      mount.roof(rover)
+      mount.eva(suit)
+      mount.assembly(frame,crane)
+      mount.mimo(unit,keyAsset)
+    }
     cabinet=coldRig(flagship,cold,closed)
     junction=manifold(flagship,loop)
     eyes=opticalHeads(sat.root,a,map,background.uniforms)
     arm=fitArm(sat.root,a,map)
-    rocket=flightRig(scene,r,map,surface)
-    dock=contact(scene,r,map,flagship,limen)
-    tern=flagship.tern=ternRig(scene,r,flagship,visitor,map)
-    seed=flagship.seed=seedRig(scene,flagship,grain,horizon.uniforms)
+    if(surface){
+      mount.transport(r,limen,visitor)
+      mount.seed(grain)
+    }
     globe=createGlobe(scene,map,planetMaps,surface?.label)
     surface?.assembled(scene,cam,controls,flagship)
     fit(true)
@@ -1045,6 +1137,7 @@ export function director(host,read,onSelect,ready,onManual,surface=null,onDispla
     ready(true)
   }).catch(error=>{if(!disposed){console.error(error);ready(false)}})
   return {fit,render,resize,lens,dispose,focusAt,preset,retryReceiver:()=>acquireReceiver(true),
+    retryHardware:()=>hardware?.request(read(),true),
     unavailable:()=>lost||disposed||renderer.getContext().isContextLost(),
     photo(v){
       if(printing)printing.cancel=true

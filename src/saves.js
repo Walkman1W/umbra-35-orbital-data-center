@@ -11,9 +11,9 @@ const shelf=key+'.slot.'
 const fields=['restarts','handoffs','patrols','traces','service','marks','cursor','active','launch','rendezvous',
  'deploy','arm','live','map','yard','berth','watches','archive','shifts','best']
 function state(p){
- const normal=restore(p)
- // Extra sections remain optional for earlier version-2 logs.
- return {...Object.fromEntries(fields.map(k=>[k,normal[k]])),loops:normal.loops,sails:normal.sails,surveys:normal.surveys,links:normal.links,relays:normal.relays,zero:normal.zero,zeroMode:normal.zeroMode,trim:normal.trim,trimMode:normal.trimMode,prime:normal.prime,primeMode:normal.primeMode}
+ // restore() is the allowlist. A new checkpoint section automatically
+ // travels through files, slots and undo. Older v2 logs need only fields.
+ return Object.fromEntries(Object.entries(restore(p)).filter(([k])=>!options.includes(k)))
 }
 // This checksum catches damaged transfers. A player controls their own file.
 function checksum(data){
@@ -76,17 +76,26 @@ export function vaultScreen(p,u,t,inspect){
     const {stars,max,total,done}=inspect(profile)
     return `<span class="slotMetrics"><span>${ico('check')} ${done} / ${total}</span><span>${ico('trophy')} ${stars} / ${max}</span></span>`
  }
+ function checkpointLine(profile){
+   const b=profile.until
+   if(!b)return ''
+   const state=b.arrived?b.bolt?t('已收图','Delivered'):t('复盘','Review'):
+      b.bolt?t('待日出','Dawn'):b.sortie?'03B':b.steps.length===5?'MIMO':
+      b.mod?[0,35,55,72,86][b.steps.length]+':00':
+      [t('太阳翼','Array'),t('散热','Heat'),t('备件','Spare')][b.switched]
+   return `<span class="slotStory">${t('直到日出','Until Sunrise')} · ${state}</span>`
+ }
  function hero(profile){
    const serial=profile.active?pad(profile.cursor+1)+' / 06':'—'
-   return `<div class="logStatus"><div class="slotHeading">${t('当前进度','Current save')}${summary(profile)}</div>
-   <div><span>${t('主线','Flight')}　${serial}</span>
-   <span>${t('验收','Hulls')}　${profile.berth.best.filter(Boolean).length} / 4</span>
-   <span>${t('检修回放','Replays')}　${profile.traces.filter(Boolean).length} / 2</span></div></div>`
+   return `<div class="logStatus"><div class="slotHeading">${u.stored===false?t('当前页面','This tab'):t('当前进度','Current save')}${summary(profile)}</div>
+   <div><span>${t('经典','Classic')}　${serial}</span>
+   <span>${t('验收','Hulls')}　${profile.berth.best.filter(Boolean).length} / ${profile.berth.best.length}</span>
+   <span>${t('检修回放','Replays')}　${profile.traces.filter(Boolean).length} / ${profile.traces.length}</span></div>${checkpointLine(profile)}</div>`
  }
  function entry(item){
    if(!item)return t('空存档','Empty')
    if(item.damaged)return t('读取失败','Unreadable')
-   return `<time>${when(item.stamp)}</time>${summary(item.profile)}`
+   return `<time>${when(item.stamp)}</time>${summary(item.profile)}${checkpointLine(item.profile)}`
  }
  const sound=v.saved?`<div role="status" class="good">${t('已存入位置 ','Saved in slot ')}${pad(v.saved)}</div>`:v.error?`<div role="alert" class="slotError">${v.error}</div>`:''
  if(v.confirm){
@@ -109,11 +118,11 @@ export function vaultScreen(p,u,t,inspect){
  <div class="fileActions">${btn('exportSave',t('导出文件','Export file'),'secondary')}${btn('importSave',t('导入文件','Import file'),'secondary')}</div>
  <input type="file" id="flightFile" accept=".json,application/json" hidden>
  ${v.previous?.profile?btn('beforeLoad',t('还原载入前的进度','Undo last load')+ico('next'),'linkBtn revertFile'):''}
- ${sound}<p>${t('仅保存在本机。导出的文件含主线、建造、班次、检修记录和最佳回放。限时作业只记录成绩。','Stored locally. Files include flight progress, builds, shifts, service logs and best replays. Timed drills keep results only.')}</p>
+ ${sound}<p${!u.stored?' role="alert" class="slotError"':''}>${u.conflict?t('另一窗口已更新进度。请先导出本页存档，再刷新。','Another tab saved a new flight. Export this run before reloading.'):!u.stored?t('自动保存失败。当前进度仅在本页，请在关闭前导出文件。','Autosave failed. This run is only in this tab. Export a file before closing.'):t('存档保存在本机，含《直到日出》、经典战役、远岸、建造和检修记录。限时作业保留成绩与最佳回放。','Saved on this device. Includes Until Sunrise, classic flight, Far Shore, builds and service records. Timed drills keep results and best replays.')}</p>
  ${btn('settings',t('返回设置','Back to settings'),'secondary')}</div>`
 }
 
-export function saveDesk(p,u,t,{show,toast,resume}){
+export function saveDesk(p,u,t,{show,toast,resume,store}){
  const storage=collection({getItem:k=>localStorage.getItem(k),setItem:(k,s)=>localStorage.setItem(k,s),removeItem:k=>localStorage.removeItem(k)})
  let request=0
  const refresh=(confirm=null,error='',saved=0)=>{
@@ -146,12 +155,14 @@ export function saveDesk(p,u,t,{show,toast,resume}){
      const {id,item,writing}=v.confirm
      if(writing)return write(id)
      const prior=storage.read('previous')
+     if(store&&!store.fresh())return refresh(null,t('当前进度已变更或无法读取。先导出本页存档，再刷新。','Local progress changed or is unavailable. Export this run, then reload.'))
      if(prior?.raw!==v.previous?.raw)return changed()
+     if(id!=='file'&&storage.read(id)?.raw!==item.raw)return changed()
      const back=logFile(p)
      if(!storage.store('previous',back))return refresh(null,issue())
      const candidate=restore(item.profile)
      for(const k of options)candidate[k]=p[k]
-     if(!save(candidate)){
+     if(!(store?store.write(candidate,true):save(candidate))){
        if(prior?.raw)storage.store('previous',prior.raw)
        else storage.discard('previous')
        return refresh(null,issue())

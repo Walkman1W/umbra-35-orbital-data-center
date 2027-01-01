@@ -1,4 +1,6 @@
 import * as T from 'three'
+import {requestModel} from './model-transfer.js'
+const packed=typeof __MODEL_PACK__==='undefined'?null:__MODEL_PACK__
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import {bound,mix,aligned} from './flight.js'
 import {manipulator} from './seating.js'
@@ -8,13 +10,7 @@ const up=vec(0,1,0)
 export const asset=(key,path)=>window.orbitAssets?.[key]||'./'+path
 export const model=async name=>{
   const file=asset(name,'models/'+name+'.glb')
-  let data
-  if(file.startsWith('data:')){
-    const bytes=atob(file.slice(file.indexOf(',')+1))
-    const array=new Uint8Array(bytes.length)
-    for(let i=0;i<bytes.length;i++)array[i]=bytes.charCodeAt(i)
-    data=array.buffer
-  }else data=await (await fetch(file)).arrayBuffer()
+  const data=await requestModel(file,packed?.[name])
   const root=(await new GLTFLoader().parseAsync(data,'')).scene
   root.traverse(m=>{if(m.isMesh)m.castShadow=m.receiveShadow=true})
   return root

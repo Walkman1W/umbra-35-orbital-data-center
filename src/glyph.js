@@ -55,6 +55,16 @@ export const mark=`<svg class="logotype" role="img" aria-label="UMBRA 35" viewBo
   </g></svg>`
 export const pad=n=>('0'+n).slice(-2)
 export const number=n=>Number(n).toFixed(1)
+// A failing margin must never round to an apparently passing value.
+// Tolerances match flight.verdict. Preserve direction for sub-Wh gaps.
+export function measured(qty,limit){
+  const delta=qty-limit
+  const eps=limit===2?1e-9:1e-6
+  if(Math.abs(delta)>=.05||Math.abs(delta)<=eps)return number(qty)
+  const precise=qty.toFixed(3)
+  if(Number(precise)!==limit)return precise
+  return (delta<0?'&lt;':'&gt;')+limit
+}
 export const signed=n=>(n>0?'+':'')+number(n)
 export const formatTime=n=>pad(Math.floor(n))+':'+pad(Math.floor((n%1)*60))
 export const stars=n=>'<span class="stars" aria-label="'+n+' / 3">'+[1,2,3].map(k=>'<i class="'+(k<=n?'lit':'')+'"></i>').join('')+'</span>'

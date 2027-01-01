@@ -1,4 +1,5 @@
-import {evaRack,evaToWorld} from './eva-drive.js'
+import {absolute} from './mimo-driver.js'
+import {evaRack,evaToWorld,toolPose} from './eva-drive.js'
 import {railGate} from './rail-shots.js'
 import {vec} from './rig.js'
 import {rad,ramp,bound} from './flight.js'
@@ -20,9 +21,7 @@ export const evaNames=[
  ['第一道光','Daybreak'],['人和机器','Scale']
 ]
 export const evaCut=f=>Math.max(0,evaCuts.findLastIndex(c=>c<=f))
-export function toolPose(row=0,opts={}){
- return {row,turn:row,look:-.43*row,nod:-.063+.318*row,...opts}
-}
+export {toolPose}
 export function evaMotion(frame){
  const r=(a,b)=>ramp(a,b,frame)
  const row=r(278,338)-r(479,529)
@@ -45,9 +44,39 @@ export function evaMovie(f,opts={}){
  Object.assign(d.eva,{frame,camera,rail:opts.rail??true,clean:opts.clean??true,steady:!!opts.steady})
  return d
 }
+// Measured from the captive driver. Use one fixed horizon for the
+// entire sequence, including cuts into the chuck and back to the robot.
+export const toolNames=[
+ ['检修舱','Service bay'],['固定爪','Rail hook'],['反力架','Reaction yoke'],['对中','Alignment'],
+ ['退刀','Withdrawal'],['主镜头','Core Eye'],['主轴','Spindle'],['反向观察','Rear optics'],
+ ['米墨','MIMO'],['空间站','Station']
+]
+const toolPositions=[
+ [-4.78,1.828,-2.42,0,-.13,.884,34,1.49],
+ [1.33,-.156,1.121,.65,-.478,.781,29,1.28],
+ [.811,.47,1.126,.036,-.15,.99,29.86,1.24],
+ [-.513,-.265,.986,.012,-.162,1.166,28.82,1.346],
+ [.957,.567,1.062,.024,-.167,.928,29.15,1.342],
+ [-1.632,-.067,1.032,-.104,.039,.264,24.17,1.374],
+ [-.517,-.023,1.145,0,-.169,1.13,24.79,1.363],
+ [.882,.498,-2.02,.111,.005,-.132,32.05,1.36],
+ [-2.197,-.043,.718,-.024,-.084,.501,43.15,1.504],
+ [-12.91,4.313,-7.816,1,.122,2.717,38.7,1.47]
+]
+const toolPoint=(a,i)=>absolute(vec(a[i],a[i+1],a[i+2]))
+export function toolSky(tilt=0){
+ const p=toolPositions[8]
+ return {frame:reference(toolPoint(p,0),toolPoint(p,3),-.041+tilt,-.056),azimuth:.302}
+}
+export function toolShot(j,gate,h,custom){
+ const a=custom||toolPositions[j]||toolPositions[8]
+ const factor=Math.max(h/gate.b,a[7]*h/gate.a)
+ return {pos:toolPoint(a,0),look:toolPoint(a,3),fov:2/rad*Math.atan(factor*Math.tan(a[6]*rad/2))}
+}
 export function evaShot(k,aspect,clean=true,w=1280,h=720){
  const j=k.camera??8,f=k.frame??602
  const gate=railGate(w,h,clean||!k.live)
+ if(k.mimo)return toolShot(j,gate,h,k.shot)
  const aspectIn=k.live?gate.a/gate.b:aspect
  const u=ramp(1.48,.64,aspectIn)
  const q=k.rail&&!k.steady&&!k.live?ramp(evaCuts[j],evaCuts[j+1]||720,f)-.5:0

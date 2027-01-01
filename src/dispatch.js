@@ -177,7 +177,13 @@ export function availableRelays(s){
   return sites.flatMap(([name,,,cost],i)=>!s.grid.built.includes(i)&&s.grid.built.some(n=>visibleEdge(n,i,s.grid.mod))?
     [{i,name,cost:cost+1,edges:s.grid.built.filter(n=>visibleEdge(n,i,s.grid.mod))}]:[])
 }
-export function invest(s,k,i=0){
+export function sameKit(a,b){
+  if(a===b)return true
+  if(!a||!b||typeof a!=='object'||typeof b!=='object')return false
+  return ['wings','fins','contract','it'].every(k=>a[k]===b[k])&&
+    a.racks?.length===3&&b.racks?.length===3&&a.racks.every((k,i)=>k===b.racks[i])
+}
+export function invest(s,k,i=0,history=false){
   if(!incident(s)||!k)return false
   if(k==='relay'){
     const target=availableRelays(s).find(e=>e.i===i)
@@ -191,7 +197,8 @@ export function invest(s,k,i=0){
       if(s.optical)return false
       s.optical=true
     }else{
-      if(!pack.includes(i)||!k||k===s.kits[i])return false
+      // Legacy ledgers contain repeated, already paid certified refits.
+      if(!pack.includes(i)||!k||k===s.kits[i]||!history&&sameKit(k,s.kits[i]))return false
       if(typeof k==='object'){
         if(!designStats(k).pass)return false
         s.kits[i]={...k,racks:[...k.racks]}

@@ -20,7 +20,7 @@ const bundle=await build({
 const source=new vm.Script(bundle.outputFiles[0].text,{filename:'game-controller.js'})
 const level=()=>({value:0,cancelScheduledValues(){},setTargetAtTime(v){this.value=v},setValueAtTime(){},exponentialRampToValueAtTime(){}})
 const instrument=()=>({gain:level(),type:'sine',frequency:level(),Q:level(),connect(){},start(){},stop(){}})
-export function testRig({start='#sunrise',save,flat=false}={}){
+export function testRig({start='#sunrise',save,flat=false,deferReady=false}={}){
  const {document,window}=parseHTML(html)
  // linkedom caches a template's first fragment. The browser reparses
  // it whenever innerHTML is assigned, and exposes a live childNodes list.
@@ -80,7 +80,7 @@ export function testRig({start='#sunrise',save,flat=false}={}){
  })
  source.runInContext(scope,{timeout:5000})
  assert.ok(project,'controller did not initialize')
- ready(!flat)
+ if(!deferReady)ready(!flat)
  function advance(sec=0,step=.1){
    const count=Math.max(1,Math.ceil(sec/step))
    for(let i=0;i<count;i++){

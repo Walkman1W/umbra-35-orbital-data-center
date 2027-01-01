@@ -30,7 +30,7 @@ const service=[
  ['卷轴制动','Roll-out','控制磁制动，减速通过柔性连接片','Regulate the drum brake to protect each flexible joint'],
  ['热控联调','Coolant loop','调节旁通阀，应对两块散热板离线','Change the flow as two radiator panels go offline'],
  ['带载检修','Live service','迁移计算任务，找到热阻异常的冷板','Migrate running jobs and find the plate with excess thermal resistance'],
- ['萤火检修艇','Mote','靠近 06 号接口，制动，闭合夹具','Coast in, brake and clamp onto service port 06'],
+ ['米墨巡检','MIMO','接近 06 号接口，夹紧、旋转并复核','Inspect port 06 with MIMO and verify the turn'],
  ['双镜接力','Optical relay','捕获移动信标，切换光学终端','Acquire a moving beacon and hand over the optical link'],
  ['轨道日出','First light','进入实景，自由旋转、取景和拍摄','Orbit the station and take your own photographs']
 ]

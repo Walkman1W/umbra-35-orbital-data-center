@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {defaults} from '../src/profile.js'
+import {defaults,restore,flightStore,key} from '../src/profile.js'
 import {readLog,logFile,limit,switchLog} from '../src/saves.js'
 import {fixtures} from '../tools/watch-study.mjs'
 import {balance} from '../src/berth.js'
@@ -130,4 +130,103 @@ test('an overwrite is guarded against stale previews and a failed active-save wr
  press('confirmSave')
  assert.deepEqual(read(),first)
  assert.equal(db.getItem('umbra35.flight.2.slot.previous'),other)
+})
+
+test('version 2 slots carry every restored section, never the host settings or unknown properties',()=>{
+ const p=flight()
+ p.until={v:1,switched:2,quiet:true,mod:'laser',steps:[[90,12,false],[92,10,false]]}
+ p.secret='not part of a flight'
+ const raw=logFile(p,3000),payload=JSON.parse(raw).flight
+ const omitted=['lang','quality','reduce','audio','music','fx']
+ assert.deepEqual(Object.keys(payload).sort(),Object.keys(defaults()).filter(k=>!omitted.includes(k)).sort())
+ assert.deepEqual(payload.until,p.until)
+ const loaded=readLog(raw).profile
+ for(const k of ['until','bolts','boltWork','cranes','craneWork','nodes','far','scans','scanWork'])assert.deepEqual(loaded[k],restore(p)[k])
+ assert.equal(logFile(loaded,3000),raw)
+})
+test('an inactive tab cannot undo a newer story by hiding, or by changing independent settings',()=>{
+ const u=testRig({start:'#mote'})
+ const newer={...u.read(),until:{v:1,switched:2,mod:'laser',quiet:false,steps:[[93,12,false]]}}
+ const raw=JSON.stringify(newer)
+ u.localStorage.setItem(key,raw)
+ u.hidden(true)
+ assert.equal(u.localStorage.getItem(key),raw)
+ u.hidden(false)
+ u.press('sound')
+ assert.deepEqual(u.read().until,newer.until)
+ assert.equal(u.read().audio,!newer.audio)
+ u.hidden(true)
+ assert.deepEqual(u.read().until,newer.until)
+})
+test('multiple sessions merge independent changes but reject an overlapping story or reset',()=>{
+ const disk=new Map(),db={getItem:k=>disk.get(k)??null,setItem:(k,v)=>disk.set(k,v)}
+ const a=flightStore(db)
+ assert.ok(a.write())
+ const b=flightStore(db)
+ a.profile.until={v:1,switched:1,quiet:false,steps:[]}
+ assert.ok(a.write())
+ b.profile.fx=12
+ assert.ok(b.write())
+ assert.deepEqual(JSON.parse(db.getItem(key)).until,a.profile.until)
+ b.profile.lang='zh'
+ assert.ok(b.write())
+ assert.equal(JSON.parse(db.getItem(key)).fx,12)
+ assert.equal(b.fresh(),false)
+ b.profile.until={v:1,switched:0,quiet:false,steps:[]}
+ assert.equal(b.write(),false)
+ assert.ok(b.conflict)
+ assert.equal(b.write(defaults(),true),false)
+ assert.deepEqual(JSON.parse(db.getItem(key)).until,a.profile.until)
+ a.profile.until.switched=2
+ assert.ok(a.write())
+ assert.equal(JSON.parse(db.getItem(key)).lang,'zh')
+ disk.delete(key)
+ a.profile.cursor=3
+ assert.equal(a.write(),false)
+ assert.equal(db.getItem(key),null)
+})
+test('if a previewed slot or active progress changes in another tab, a load never clobbers it',()=>{
+ for(const field of [key,key+'.slot.0']){
+    const u=testRig({start:'',save:flight()})
+    u.press('settings','vault','writeSlot:0','viewSlot:0')
+    const old=u.read(),other=defaults()
+    u.localStorage.setItem(field,field===key?JSON.stringify(other):logFile(other))
+    u.press('confirmSave')
+    assert.ok(u.get('modal').querySelector('[role=alert]'))
+    assert.deepEqual(u.read(),field===key?other:old)
+    assert.equal(u.localStorage.getItem(key+'.slot.previous'),null)
+ }
+})
+
+test('slots distinguish the sunrise checkpoint even when classic medals and flights match',()=>{
+ for(const lang of ['en','zh']){
+   const until={v:1,switched:2,mod:'cell',steps:[[91,12,false],[92,12,false]]}
+   const u=testRig({start:'',save:{until,lang}})
+   u.press('settings','vault','writeSlot:0','viewSlot:0')
+   const badges=Array.from(u.document.querySelectorAll('.slotStory'),n=>n.textContent)
+   assert.equal(badges.length,2)
+   assert.ok(badges.every(line=>line.includes('55:00')&&line.includes(lang==='en'?'Until Sunrise':'直到日出')))
+ }
+})
+
+test('quota errors are visible on flight and in the vault. The local file remains exportable',()=>{
+ for(const lang of ['en','zh']){
+   const u=testRig({start:'#until-sunrise',save:{lang}})
+   const set=u.localStorage.setItem
+   u.localStorage.setItem=()=>{throw Error('quota')}
+   u.press('us:skip','us:motor')
+   u.advance(3.78)
+   assert.equal(u.read().until,null)
+   const warning=lang==='en'?/Autosave failed/:/自动保存失败/
+   assert.match(u.get('toast').textContent,warning)
+   u.press('settings','vault')
+   assert.match(u.get('modal').textContent,warning)
+   assert.doesNotMatch(u.get('modal').textContent,/Saved on this device|存档保存在本机/)
+   assert.ok(u.actions().includes('exportSave'))
+   u.localStorage.setItem=set
+   u.press('close','us:motor');u.advance(3.4)
+   assert.equal(u.read().until.switched,2)
+   u.press('settings','vault')
+   assert.doesNotMatch(u.get('modal').textContent,warning)
+ }
 })

@@ -181,7 +181,7 @@ test('direct game entry, keyboard, buttons, actual score, return and camera rest
  }
  assert.equal(inspect().mote.stage,'success')
  assert.deepEqual(read().patrols,[0,3])
- assert.match(u.text(),/Repairs complete/)
+ assert.match(u.text(),/Inspection complete/)
  press('retryPatrol');assert.equal(inspect().mote.stage,'flight')
  key('Escape');assert.equal(inspect().mote.go,false)
  key('Escape')

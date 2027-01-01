@@ -16,6 +16,12 @@ export const pilots=[
  {seconds:61,window:.31,vertical:.167,fuel:13.8,speed:2.16,lift:.564}
 ]
 export const actionTime=6.65
+// Indexed service fixture, radians. Completion is logged only after a
+// physical latch, a full turn, a detent check and a clear return. These
+// local inspections have no write access to the main power/thermal model.
+export const portTurns=Object.freeze([.407,-.324,.268])
+export const serviceTimes=Object.freeze({aligned:1.05,seat:2.94,brace:3.241,lock:3.64,indexed:3.92,verify:4.159,clear:4.43,lift:5.6,end:actionTime})
+const stops=[serviceTimes.lock,serviceTimes.indexed,serviceTimes.verify,actionTime]
 const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v))
 const tau=1e-9
 export const distToStop=(v,axis)=>v*Math.abs(v)/(2*acceleration[axis])
@@ -34,7 +40,7 @@ export function integration(position,v,dt,braking,axis){
 export function mote(mode=0){
  return {mode:mode===1?1:0,stage:'brief',go:false,slow:false,fine:false,deck:false,eye:0,elapsed:0,spent:0,count:0,
    s:9.93,h:clearH,x:laneX,vs:0,vh:0,brake:false,guardS:false,guardH:false,
-   corrections:0,brakes:0,action:0,anchor:null,stars:0,jetS:0,jetH:0,gas:0,grip:0}
+   corrections:0,brakes:0,action:0,anchor:null,stars:0,jetS:0,jetH:0,gas:0,grip:0,rotation:0,held:0,proof:0,completedAt:null}
 }
 export function approachGuide(a){
  const target=targets[Math.min(a.count,targets.length-1)],limits=pilots[a.mode]
@@ -95,6 +101,26 @@ export function commandMote(a,key,trim=false){
 const ease=x=>x*x*x*(10+x*(-15+6*x))
 const interval=(x,l,h)=>ease(clamp((x-l)/(h-l),0,1))
 const mix=(a,b,x)=>a+(b-a)*x
+// Event crossings are resolved even for long recorder seeks. Sum only
+// the angle travelled under load. Each new seat must earn its own proof.
+function mechanism(a,before,t){
+ const {lock,indexed,verify}=serviceTimes
+ const target=targets[a.count],stop=portTurns[a.count]
+ if(before<lock&&t>=lock){
+    const {s,h}=a.anchor,guide=pilots[a.mode]
+    const seated=Math.abs(s-target.s)<=guide.window+1e-7&&Math.abs(h-target.h)<=guide.vertical+1e-7&&
+       !a.vs&&!a.vh&&Math.abs(a.x-serviceX)<1e-7&&Math.abs(a.s-target.s)<1e-7&&Math.abs(a.h-target.h)<1e-7
+    a.proof=seated&&a.grip>=1-tau?1:0
+ }
+ if(a.proof===1&&t>lock&&before<indexed){
+    const start=Math.max(before,lock),end=Math.min(t,indexed)
+    if(a.grip<1-tau){a.proof=0;return}
+    a.rotation+=stop*(interval(end,lock,indexed)-interval(start,lock,indexed))
+    a.held+=end-start
+    if(end>=indexed&&Math.abs(a.held-(indexed-lock))<1e-7&&Math.abs(stop-a.rotation)<1e-7)a.proof=2
+ }
+ if(a.proof===2&&t>=verify&&Math.abs(a.rotation-stop)<1e-7)a.proof=3
+}
 function service(a,t){
  const align=interval(t,0,1.05)
  const approach=interval(t,.97,2.94)
@@ -114,13 +140,23 @@ export function flyMote(a,dt){
  let left=Math.min(mode.seconds-a.elapsed,dt*(a.slow?.4:1)),event=''
  while(left>tau){
    if(a.stage==='service'){
-     const advance=Math.min(left,actionTime-a.action)
-     const before=a.action;a.action+=advance;a.elapsed+=advance;left-=advance
+     // Resolve every contact crossed by a long seek. The recorder's
+     // absolute time minus braking time may miss an exact lock by a few
+     // ulps. Snap only sub-picosecond differences on the service clock.
+     const before=a.action,boundary=stops.find(q=>q>before)??actionTime
+     const advance=Math.min(left,boundary-before)
+     a.action=boundary-(before+advance)<1e-12?boundary:before+advance
+     a.elapsed+=advance;left-=advance
      service(a,a.action)
-     if(before<3.64&&a.action>=3.64)event='lock'
+     mechanism(a,before,a.action)
+     if(before<serviceTimes.lock&&a.action>=serviceTimes.lock&&a.proof)event='lock'
      if(a.action>=actionTime-tau){
-       a.count++;a.action=0;a.anchor=null;a.brake=false
+       const checked=a.proof===3&&Math.abs(a.rotation-portTurns[a.count])<1e-7
+       a.action=0;a.anchor=null;a.brake=false
        a.x=laneX;a.h=clearH;a.grip=0
+       a.rotation=a.held=a.proof=0
+       if(!checked){a.stage='flight';event='incomplete';continue}
+       a.count++;a.completedAt=a.elapsed
        if(a.count===targets.length){
          a.stars=1+Number(a.elapsed<=mode.seconds*.815+tau)+Number(a.spent<=mode.fuel+tau)
          a.stage='success';a.go=false;a.eye=0;a.deck=true
@@ -146,6 +182,7 @@ export function flyMote(a,dt){
      a.brake=false
      if(a.stage==='capture'){
        a.stage='service';a.anchor={s:a.s,h:a.h};a.action=0;a.gas=0
+        a.rotation=a.held=a.proof=0
        event='aligned'
      }
    }

@@ -1,3 +1,5 @@
+import {gauge} from './mimo-driver.js'
+import {registerTorque,windowSec} from './until.js'
 import {bound} from './flight.js'
 import {evaMotion,evaStills,evaCut} from './eva-shots.js'
 import {evaRack} from './eva-drive.js'
@@ -17,6 +19,10 @@ export function suitCamera(k,reduce){
  if(k.eye)return k.eye-1
  if(s.mark||reduce)return 8
  if(s.stage==='release')return 4
+ if(k.until){
+    if(s.stage==='expired'||(!s.events.length&&s.stage==='aim'))return 8
+    return s.stage==='aim'||s.stage==='seat'?3:6
+ }
  return boltPass(s).row?6:3
 }
 export function spacerView(k,reduce=false,photo=false,instant=0){
@@ -26,13 +32,14 @@ export function spacerView(k,reduce=false,photo=false,instant=0){
  const phase=photo?instant:body.phase
  const rail=!photo&&k.follow&&(!!s||k.rail||k.clock)
  return {view:'sunrise',phase,focus:'wide',day:solarDisc(phase),...dawnActuators(phase),
-    eva:{...body,phase,camera,rail,live:!!s,clean:k.clean,steady:reduce||!k.rail,rack:evaRack(body.command)}}
+    eva:{...body,phase,camera,rail,live:!!s,mimo:k.until&&s?gauge(s,reduce):null,clean:k.clean,steady:reduce||!k.rail,rack:evaRack(body.command)}}
 }
 export function suitKeys(k,code){
  const s=k.task
  if(!s)return {KeyE:'boltRun:0',KeyL:'boltRun:2',Digit0:'hoistCamera:9'}[code]
+ if(!k.tape&&s.stage==='expired'&&['Space','Enter'].includes(code))return 'boltRetry'
  const key={KeyV:'boltEye:'+((k.eye+1)%11),KeyR:'boltRetry',KeyG:'boltCmd:auto',KeyY:'boltTape',
-    Enter:k.tape?'boltExit':s.mark?'boltNext':'boltPlay',Space:k.tape||s.auto?'boltPlay':'boltCmd:toggle'}
+    Enter:k.tape&&(s.go||s.mark)?'boltExit':k.tape?'boltPlay':s.mark?'boltNext':'boltPlay',Space:k.tape||s.auto?'boltPlay':'boltCmd:toggle'}
  if(!k.tape&&!s.mark&&s.stage==='aim')Object.assign(key,{KeyA:'boltCmd:left',KeyD:'boltCmd:right',KeyS:'boltCmd:down',KeyW:'boltCmd:up',
    ArrowLeft:'boltCmd:left',ArrowRight:'boltCmd:right',ArrowUp:'boltCmd:up',ArrowDown:'boltCmd:down'})
  if(/^Digit[0-9]$/.test(code))return 'boltEye:'+(+code[5]||10)
@@ -41,7 +48,14 @@ export function suitKeys(k,code){
 export function cacheSuit(k,p,api){
  const s=k.task
  if(!s||k.tape)return
- p.boltWork[s.mode]=s.mark||s.stage==='expired'||!s.events.length?null:boltTape(s)
+ if(k.until){
+    // This is a separate sortie. Preserve any unfinished standalone job.
+    if(!s.mark)return
+    const log=registerTorque(k.until,s)
+    if(!log)return
+    p.until=log
+    k.until.verified=true
+ }else p.boltWork[s.mode]=s.mark||s.stage==='expired'||!s.events.length?null:boltTape(s)
  if(s.mark){
     const current=p.bolts[s.mode]
     if(!current||current.mark<s.mark||current.mark===s.mark&&s.tick<current.tick)
@@ -54,15 +68,36 @@ export function suitAct(k,p,u,id,key,n,api){
  const s=k.task
  function restart(fresh=false,replay=false){
     if(!fresh)cacheSuit(k,p,api)
-    else if(!k.tape){p.boltWork[k.mode]=null;api.persist()}
-    u.hoist=spacer(p,k.mode,fresh,replay)
+    else if(!k.tape&&!k.until){p.boltWork[k.mode]=null;api.persist()}
+    u.hoist=spacer(p,k.mode,fresh||!!k.until,replay)
+    if(k.until){
+       const next=u.hoist
+       next.until=k.until
+       if(replay){
+          // The local run can be slower than the existing best. Replay
+          // exactly the receipt that was open. Preserve an interrupted
+          // live tool at its previous tick on exit, even after rewinding.
+          next.returnTo=k.returnTo||k
+          if(k.tape){next.tape=k.tape;next.localRun=k.localRun}
+          else if(s.mark){next.tape=boltTape(s);next.localRun=true}
+          k.menu=false
+          s.go=false
+       }
+    }
     api.draw(true)
     return true
  }
  if(id==='boltNext'&&s.mark){api.action('boltRun:'+((s.mode+1)%boltJobs.length));return true}
  if(id==='boltRetry')return restart(true,!!k.tape)
  if(id==='boltTape'&&p.bolts[k.mode]&&!k.tape)return restart(false,true)
- if(id==='boltExit'&&k.tape)return restart()
+ if(id==='boltExit'&&k.tape){
+   if(k.until&&k.returnTo){
+      u.hoist=k.returnTo
+      api.draw(true)
+      return true
+   }
+   return restart()
+ }
  const previous=s.stage
  if(id==='boltEye'&&Number.isInteger(n)&&n>=0&&n<=10){
     k.eye=n;k.follow=true
@@ -95,6 +130,10 @@ export function suitTick(k,p,dt,now,api){
     const ticks=Math.floor(s.rem+sec*60+1e-8)
     s.rem+=sec*60-ticks
     boltReplay(s,k.tape,Math.min(k.tape.tick,s.tick+ticks))
+ }else if(k.until){
+    const stop=Math.floor((windowSec-k.until.flight.elapsed)*60+1e-7)
+    boltTick(s,Math.min(sec,Math.max(0,(stop-s.tick-s.rem)/60)))
+    if(s.tick>=stop&&!s.mark){s.go=s.power=false;s.stage='expired';s.reason='dawn'}
  }else boltTick(s,sec)
  const change=before!==s.stage
  if(s.errors>bad)api.sound('ratchet')

@@ -7,14 +7,15 @@ import {previewBar,filmShelf} from './prologue-ui.js'
 import {berthUI} from './berth-ui.js'
 import {relayCuts} from './kite-actions.js'
 import {recentSurvey} from './survey-actions.js'
+import {storyPanel,untilHelp} from './until-ui.js'
 import {dawnUI} from './sunrise.js'
 import {routes} from './dispatch.js'
 import {operations} from './control.js'
-import {ico,ib,btn,brand,mark,pad,number as num,signed,formatTime,stars} from './glyph.js'
+import {ico,ib,btn,brand,mark,pad,number as num,measured,signed,formatTime,stars} from './glyph.js'
 import {capture} from './limen-drive.js'
 import {dockRead} from './rendezvous.js'
 import {chapters,mod} from './profile.js'
-import {bound,parts,geometry,aligned,flightData,telemetry,forecast,verdict,duration,sites,topology,designStats,kit,blueprints} from './flight.js'
+import {bound,parts,geometry,aligned,flightData,telemetry,forecast,verdict,duration,sites,topology,routeBudget,designStats,kit,blueprints} from './flight.js'
 import {predict,sample} from './physics.js'
 
 const active=on=>on?'on':''
@@ -41,7 +42,7 @@ import {roverHelp} from './rail-ui.js'
 import {gantryUI,gantryHelp} from './gantry-ui.js'
 const artFiles=__ART__
 const imageSrc=file=>window.orbitAssets?.[file]||'./art/'+file
-const art=[['日出过境','First light'],['夜面巡航','Night pass'],['热控旋转接头','Rotary joint'],['算力匣','Compute cartridge'],['构型研究','Silhouettes'],['在轨展开','Unfolding'],['在轨检修','Orbital service'],['轨道集群','Constellation'],['散热翼选型','Radiators'],['光通信终端','Optical terminal'],['曙光号发射台','Aurora launchpad'],['抓取机构','Grapple'],['近距交会','Rendezvous'],['轨道计算站日出','Orbital dawn'],['货运对接环','Berthing collar'],['双轴光通信舱','Optical relay deck'],['海岸导流槽','Coastal flame trench'],['在轨船坞','Orbital shipyard'],['移舱拖船','Transfer tug'],['萤火检修艇','Mote inspection craft'],['液冷算力柜','Liquid-cooled drawers'],['太阳翼卷轴','Solar mandrel'],['机械腕抓取','Grapple wrist'],['潮汐遥感相机','Estuary imager'],['澜湾演练','Lan Bay · simulation'],['鸢 · 中继计算站','Kite relay'],['回声 · 光学地面站','Echo receiver'],['隔热层与线束','Blanket and harness'],['晨光编队','Procession'],['光学转台','Crosslink terminal'],['游标 · 回转环','Vernier bearing'],['昼门 · 软捕获环','Limen docking collar'],['燕鸥 · 货运船','Tern freighter'],['护环 · 检修口 07','Palisade · Service panel 07'],['晨昏线 · 海岸灯火','Meridian · Coast lights'],['舷窗 · 观测舱','Cupola · Pilot seat'],['远岸 · 轨道门架','Far Shore · Gantry'],['星种 · 算力节点','Seed · Edge node'],['车顶巡检 · R-35','Roof inspection · R-35'],['舱外作业 · EVA','Spacewalk · EVA']]
+const art=[['日出过境','First light'],['夜面巡航','Night pass'],['热控旋转接头','Rotary joint'],['算力匣','Compute cartridge'],['构型研究','Silhouettes'],['在轨展开','Unfolding'],['在轨检修','Orbital service'],['轨道集群','Constellation'],['散热翼选型','Radiators'],['光通信终端','Optical terminal'],['曙光号发射台','Aurora launchpad'],['抓取机构','Grapple'],['近距交会','Rendezvous'],['轨道计算站日出','Orbital dawn'],['货运对接环','Berthing collar'],['双轴光通信舱','Optical relay deck'],['海岸导流槽','Coastal flame trench'],['在轨船坞','Orbital shipyard'],['移舱拖船','Transfer tug'],['米墨巡检','MIMO inspection craft'],['液冷算力柜','Liquid-cooled drawers'],['太阳翼卷轴','Solar mandrel'],['机械腕抓取','Grapple wrist'],['潮汐遥感相机','Estuary imager'],['澜湾演练','Lan Bay · simulation'],['鸢 · 中继计算站','Kite relay'],['回声 · 光学地面站','Echo receiver'],['隔热层与线束','Blanket and harness'],['晨光编队','Procession'],['光学转台','Crosslink terminal'],['游标 · 回转环','Vernier bearing'],['昼门 · 软捕获环','Limen docking collar'],['燕鸥 · 货运船','Tern freighter'],['护环 · 检修口 07','Palisade · Service panel 07'],['晨昏线 · 海岸灯火','Meridian · Coast lights'],['舷窗 · 观测舱','Cupola · Pilot seat'],['远岸 · 轨道门架','Far Shore · Gantry'],['星种 · 算力节点','Seed · Edge node'],['车顶巡检 · R-35','Roof inspection · R-35'],['舱外作业 · EVA','Spacewalk · EVA']]
 
 export function screen(p,u,t){
  const sun=dawnUI(p,u,t)
@@ -65,6 +66,15 @@ export function screen(p,u,t){
  const focusText=()=>({overview:t('全站','All'),solar:t('太阳翼','Solar'),thermal:t('散热翼','Thermal'),compute:t('算力舱','Compute'),arm:t('机械臂','Arm'),network:t('光通信','Optics')})
  const picTools=()=>`${ib('photo','camera',t('摄影模式','Photo mode'))}${ib('reset','focus',t('重置视角','Reset view'))}`
  function nav(){
+  if(u.view==='until'){
+     const quiet=u.until.book.quiet
+     return btn('home',brand+'<strong>UMBRA <em>35</em></strong>','word','aria-label="'+t('返回主菜单','Main menu')+'"')+
+       '<div class="navActions">'+btn('us:quiet','CC','usCC '+(quiet?'':'on'),'aria-label="'+t('剧情字幕','Story captions')+'" aria-pressed="'+!quiet+'"')+
+       ib('us:view','focus',t('复位视角','Reset view'),'usView')+ib('help','info',t('操作说明','Flight guide'))+
+       ib('sound',p.audio?'sound':'mute',p.audio?t('静音','Mute'):t('开启声音','Unmute'))+
+       ib('settings','gear',t('设置','Settings'))+btn('lang',p.lang==='zh'?'EN':'中文','lang')+
+       ib('pause','pause',t('暂停菜单','Pause menu'))+'</div>'
+  }
   if(u.view==='farshore')return farHeader(p,u.fr,t)
   if(u.view==='gantry'&&u.hoist.clean&&!u.photo)return ib('hoistHud','full',t('恢复界面','Show controls'),'restoreCrane')
   if(u.view==='preview'){
@@ -90,7 +100,7 @@ export function screen(p,u,t){
   return markHome+(i>=0?`<div class="steps">${short().map((s,n)=>`<div class="${n===i?'now':n<i?'done':''}">${n<i?ico('check'):pad(n+1)} <span>${s}</span></div>`).join('')}</div>`:'')+
   `<div class="navActions">${home?btn('preview',ico('play')+'<span>'+t('任务预演','Preview')+'</span>','artBtn previewLink','aria-label="'+t('任务预演','Preview')+'" '+disable(!u.ready))+btn('art',ico('art')+`<span>${t('概念图集','Art book')}</span>`,'artBtn',`aria-label="${t('概念图集','Art book')}"`):ib('help','info',t('操作说明','Flight guide'))}
   ${u.view==='sunrise'&&!u.dawn.run&&!u.dawn.pair&&!u.dawn.patrol&&!u.dawn.cold&&!u.dawn.thermo&&!u.dawn.survey&&!u.dawn.sail&&!u.dawn.kite?.link?ib(u.dawn.kite?'kiteClean':'dawnClean','focus',t('隐藏界面','Hide controls'))+(u.dawn.kite?.relay||u.dawn.kite?.zero||u.dawn.kite?.trim||u.dawn.kite?.prime?'':ib('photo','camera',t('摄影模式','Photo mode'))):''}
-  ${u.view==='gantry'?ib('hoistHud','focus',t('隐藏界面','Hide controls'))+ib('photo','camera',t('摄影模式','Photo mode')):''}
+  ${u.view==='gantry'&&u.hoist?.until?ib('hoistHud','focus',t('隐藏界面','Hide controls')):u.view==='gantry'?ib('hoistHud','focus',t('隐藏界面','Hide controls'))+ib('photo','camera',t('摄影模式','Photo mode')):''}
   ${u.view==='berth'&&u.build.film?ib('bayClean','focus',t('隐藏界面','Hide controls'))+ib('photo','camera',t('摄影模式','Photo mode')):''}
   ${ib('sound',p.audio?'sound':'mute',p.audio?t('静音','Mute'):t('开启声音','Unmute'))}
   ${ib('settings','gear',t('设置','Settings'))}
@@ -98,23 +108,33 @@ export function screen(p,u,t){
   ${home?btn('lang',p.lang==='zh'?'EN':'中文','lang'):ib('pause','pause',t('暂停菜单','Pause menu'))}</div>`
  }
  function home(){
+  const r=p.until,done=r?.arrived&&r?.bolt,lost=r?.arrived&&!done
+  const st=done?t('记录','LOG'):lost?t('复盘','REVIEW'):r?t('继续','RESUME'):'MIMO 07'
+  const detail=done?t('澜湾已收图 · 查看飞行记录','Map delivered · View flight log'):lost?t('本圈未达标 · 查看复盘','Orbit incomplete · Review flight'):
+    r?.bolt?t('03B 已复核 · 返回日照区','03B verified · Fly into sunlight'):
+    r?.sortie?t('检查 03B 锁扣','Check the 03B latch'):
+    r?.steps?.length===5?t('02 / 04 / 06 · 接管米墨','Pilot MIMO to ports 02, 04, 06'):
+    r?.mod?t('第 '+[0,35,55,72,86][r.steps.length]+' 分钟 · 平衡供电与散热','Minute '+[0,35,55,72,86][r.steps.length]+' · Balance power and heat'):
+    r?.switched===2?t('选择一件备用设备','Choose a spare for the last bay'):r?.switched===1?t('展开散热翼','Unfold the radiators'):
+    t('和米墨一起，在一圈内传回洪水图','Deliver a flood map in one orbit.')
+
   return `<section class="menu">
     <div class="overline">AN ORBITAL AI DATA CENTER</div>
     <h1>${mark}</h1>
     <div class="subtitle">${t('地 影  3 5','ORBITAL ENGINEERING')}<i></i></div>
     <div class="games">
-    ${btn('start',ico(p.active?'play':'launch')+`<span>${p.active?t('继续任务','Continue'):t('开始任务','Begin mission')}</span>`+(p.active?`<small>${pad(p.cursor+1)} / 06</small>`:'')+ico('next'),'startGame',disable(!u.ready))}
-    ${btn('sunrise',ico('solar')+`<span>${t('轨道日出','Orbital dawn')}</span><small>FIRST LIGHT</small>`,'game sunriseLink',disable(!u.ready))}
+    ${btn('until',ico(done?'check':lost?'undo':'play')+'<span class="usEntryText">'+t('直到日出','Until Sunrise')+'<em>'+detail+'</em></span><small>'+st+'</small>'+ico('next'),'startGame untilEntry',disable(!u.ready))}
+        ${btn('sunrise',ico('solar')+`<span>${t('轨道日出','Orbital dawn')}</span><small>FIRST LIGHT</small>`,'game sunriseLink',disable(!u.ready))}
     <div class="yardLinks">${btn('chapters',ico('campaign')+`<span>${t('任务选择','Missions')}</span>`,'game')}${btn('farshore',t('远岸计划','Far Shore')+ico('next'),'sideBuild fsEntry',disable(!u.ready))}</div>
     <div class="yardLinks">${btn('berth',ico('yard')+'<span>'+t('轨道船坞','Shipyard')+'</span>','game',disable(!u.ready))}${btn('yard',t('自由建造','Free build')+ico('next'),'sideBuild')}</div>
     <div class="yardLinks">${btn('opsList',ico('link')+`<span>${t('星座运营','Fleet operations')}</span>`,'game')}${btn('gantry',t('轨道吊装','Gantry')+ico('next'),'sideBuild',disable(!u.ready))}</div>
-    ${btn('tour',ico('orbit')+`<span>${t('在轨巡览','Explore station')}</span>`,'game')}
+    <div class="usClassic">${btn('start',ico(p.active?'play':'launch')+`<span>${p.active?t('继续经典战役','Resume classic'):t('经典战役','Classic campaign')}</span>`,'game',disable(!u.ready))}${btn('tour',ico('orbit')+`<span>${t('在轨巡览','Explore station')}</span>`,'game')}</div>
     </div>
   </section>`
  }
  const captions=()=>[t('日出过境','First light'),t('地球夜面','Night pass'),t('晨昏交界','Terminator')]
  function foot(){
-  if(u.view==='farshore')return ''
+  if(u.view==='until'||u.view==='farshore')return ''
   if((u.view==='gantry'&&!u.photo)||u.view==='preview')return ''
   if(u.view==='berth'&&!u.photo)return build.foot()
   if(u.view==='sunrise'&&!u.photo)return ''
@@ -128,12 +148,13 @@ export function screen(p,u,t){
   if(u.view==='ops')return `<span class="keynote">${u.station>=0?t('旋转检查设备　·　点击增配改装','DRAG TO INSPECT　·　SELECT A RETROFIT'):t('C　E　H　改装机组　　 ＋　增建中继　　 ●　路由负载','C　E　H　REFIT　　 ＋　ADD RELAY　　 ●　TRAFFIC')}</span>`
   if(u.view==='live'&&!p.reduce)return `<span class="keynote">G　${u.ground?t('切换站体跟随','FOLLOW STATION'):t('切换地平线跟随','TRACK EARTH')}　 ·　${t('拖动旋转　滚轮缩放','DRAG TO ORBIT　SCROLL TO ZOOM')}</span>`
   if(u.view==='arm'&&p.arm.slide)return `<span class="keynote">0–3 &nbsp; ${t('速度','SPEED')}　 X &nbsp; +0.25 s　 E &nbsp; ${t('锁止','LATCH')}</span>`
-  if(u.view==='arm')return `<span class="keynote">W A S D &nbsp; ${t('平移','MOVE')}　 Q E &nbsp; ${t('滚转','ROLL')}　 SPACE &nbsp; ${t('锁定','LOCK')}</span>`
+  if(u.view==='arm'&&p.arm.installed.length===2)return ''
+   if(u.view==='arm')return `<span class="keynote">W A S D &nbsp; ${t('平移','MOVE')}　 Q E &nbsp; ${t('滚转','ROLL')}　 SPACE &nbsp; ${t('锁定','LOCK')}</span>`
   if(u.view==='launch')return `<div class="flyclock">AURORA &nbsp; / &nbsp; 35<i></i>${t('沿海发射场','COASTAL RANGE')}</div>`
   return `<span class="keynote">${u.view==='map'?t('点选节点 · 拖动地球 · 滚轮缩放','SELECT SITE · DRAG TO ROTATE · SCROLL TO ZOOM'):t('拖动旋转　滚轮缩放　点选设备聚焦','DRAG TO ORBIT　SCROLL TO ZOOM　SELECT A COMPONENT')}</span>`
  }
  function tools(){
-  if(u.view==='farshore')return ''
+  if(u.view==='until'||u.view==='farshore')return ''
   if((u.view==='gantry'&&!u.photo)||u.view==='preview')return ''
    if(u.view==='berth'&&!u.photo)return build.tools()
    if(u.view==='launch'&&!u.photo){
@@ -263,12 +284,17 @@ export function screen(p,u,t){
     ${done?'':`<p>${brief()[2]}</p><div class="controls">${deployButton('pv',t('展开太阳翼','Extend arrays'),'solar')}${deployButton('fin',t('展开散热翼','Extend radiators'),'thermal')}</div>`}
     ${done?`<div class="ranges">${range('yaw',t('整站偏航','Bus yaw'),s.yaw,-45,45,5,'°')}${range('roll',t('太阳翼微调','Array trim'),s.roll,-30,30,5,'°')}${range('shade',t('散热翼夹角','Radiator angle'),s.shade,35,90,5,'°')}</div>`:''}
     <div class="read">${metric(t('太阳能','Solar'),num(output)+' / 227 kW',output>=227)}${bar(output/229.32)}${metric(t('净排热','Heat rejection'),num(cooling)+' / 140 kW',cooling>=140)}${bar(cooling/150.42,'cool')}</div>
-    ${hint(!done?t('共用电机母线，一次只能驱动一组翼面。','One motor bus. Deploy one assembly at a time.'):ready?t('太阳翼已锁定。双面辐射板避开了直射。','Sun lock achieved. Radiators are clear of direct light.'):t(`先将偏航调到太阳方位 25°，再调两组翼面。追日误差 ${diff}°，散热翼吸热 ${num(absorbed)} kW。`,`Slew the bus to 25°, then trim both panels. Solar error ${diff}°. Solar heating ${num(absorbed)} kW.`),ready?'good':'')}
+    ${hint(!done?t('共用电机母线，一次只能驱动一组翼面。','One motor bus. Deploy one assembly at a time.'):ready?(diff||absorbed>.01?t(`可以锁定。追日误差 ${diff}°，散热翼吸热 ${num(absorbed)} kW。继续微调可增加第 05 关余量。`,`Lock available. Sun error ${diff}°, panel heating ${num(absorbed)} kW. Trim both to zero for more margin in 05.`):t('太阳翼正对太阳，散热板避开直射。','Sun aligned. Radiators clear of direct light.')):t(`先将偏航调到太阳方位 25°，再调两组翼面。追日误差 ${diff}°，散热翼吸热 ${num(absorbed)} kW。`,`Slew the bus to 25°, then trim both panels. Solar error ${diff}°. Solar heating ${num(absorbed)} kW.`),ready?'good':'')}
     ${done?`<div class="linear deployActions">${btn('sunrise',ico('solar')+t('预览日出','View dawn'),'secondary')}${primary('commitDeploy',t('锁定姿态','Lock attitude'),'check',!ready)}</div>`:''}`
  }
  function arm(){
   const s=p.arm,w=s.installed.length,ok=aligned(s)
   const stats={cell:t('初始电量增加 9 kWh','Begin with 9 kWh extra'),cool:t('净排热能力提高 18 kW','Add 18 kW heat capacity'),laser:t('下传只需 2 分钟，星间链路更远','2 minute downlink and longer cross-links')}
+  if(w===2)return pageTitle(t('两舱锁定','Both bays secured'),'04　/　ASSEMBLY　·　2 / 2')+
+    '<div class="read">'+s.installed.map((k,i)=>metric(pad(i+1)+'　'+names()[k],ico('check'),true)).join('')+'</div>'+
+    hint(t('查看已完成的装配不会改变其它航段。','Viewing this assembly keeps your flight checkpoint intact.'),'good')+
+    (p.active&&p.cursor!==3?primary('start',t('继续 · ','Resume · ')+title()[p.cursor]):primary('chapters',t('任务选择','Missions')))+
+    btn('retry',ico('reset')+t('重玩装配','Replay assembly'),'secondary')
   if(s.locked||s.slide)return pageTitle((s.locked?t('机械锁定','Capture'):t('精密落座','Soft seat')),'04　/　'+names()[s.item]+'　·　'+(w+1)+' / 2')+(s.locked?releaseUI(s,t):slideUI(s,t))
   const body=s.item?`<div class="align">
      <div class="pad" id="reticle" aria-label="${t('拖动定位','Drag to align')}"><i class="ring"></i><b style="left:${50+s.x*21}%;top:${50+s.z*21}%;transform:translate(-50%,-50%) rotate(${s.yaw}deg)"></b></div>
@@ -301,8 +327,14 @@ export function screen(p,u,t){
    const a=telemetry(s)
    if(s.time===90)return t('轨道结束。读取本圈飞行记录。','Orbit complete. Review flight data.')
    if(s.high>=2)return t('热缓冲已耗尽。本圈无法达标，可重试。','Thermal buffer exceeded. Retry the orbit.')
-   if(s.time>=72&&s.time<86&&s.tx<duration(s.mod))return s.sending?t('下传中，保持散热。传输期间额外耗电 18 kW。','Transmitting at an extra 18 kW. Watch the heat.'):t('地面站可见。打开下传链路，86 分钟前传完。','Ground in view. Start downlink before minute 86.')
+   if(s.time>=72&&s.time<86&&s.tx<duration(s.mod)){
+     const latest=86-duration(s.mod)
+     if(s.time>latest+s.tx+1e-7)return t(`已来不及传完。下次请在 ${latest}:00 前开始。`,`Too late to finish. Start by ${latest}:00 on the next orbit.`)
+     return s.sending?t('下传中，保持散热。传输期间额外耗电 18 kW。','Transmitting at an extra 18 kW. Watch the heat.'):t(`地面站可见。最晚 ${latest}:00 启动，86:00 失联。`,`Start by ${latest}:00. Contact ends at 86:00.`)
+   }
    if(s.time>=86&&s.tx<duration(s.mod))return t('错过地面站，下圈在第 72 分钟开始下传。','Contact lost. Retry and send at minute 72.')
+   if(s.low<52-1e-6)return t('储能已低于 52 kWh。重试时降低地影功率。','Reserve fell below 52 kWh. Use less power in shadow on your next run.')
+   if(s.work+(90-s.time)*100/60<135-1e-6)return t('剩余时间不足。重试时在白昼多算一些。','Even full power falls short. Process more in daylight on the next run.')
    if(s.time===35&&s.panels<=10)return t('阀门跳闸，散热板减少。手动恢复至 12 块，或降低负载。','Valve trip. Restore 12 panels or reduce load.')
    if(a.margin<0)return t('排热不足。增加散热板，避免热积累达到 2 kWh。','Open more panels. Stored heat must stay below 2 kWh.')
    if(fc.battery<52-1e-6)return t('预计日出电量偏低，降低 IT 功率。预测含下传耗电。','Reduce IT power. Dawn forecast includes downlink.')
@@ -322,13 +354,13 @@ export function screen(p,u,t){
    const ok=verdict(s).flags
    const clock=formatTime(s.time)
    return pageTitle((done?t('日出','Dawn'):a.day?t('日照','Sunlight'):t('地影','Umbra'))+'　'+clock,`05　/　OPERATIONS　·　${names()[s.mod]||'U35'}`)+
-     (done?`<div class="read">${metric(t('日出储能','Reserve'),num(s.battery)+' / 52 kWh',ok[0])}${metric(t('最高积热','Peak heat'),num(s.high)+' / 2 kWh',ok[1])}${metric(t('计算用能','IT energy'),num(s.work)+' / 135 kWh',ok[2])}${metric(t('洪水图下传','Downlink'),Math.floor(s.tx/duration(s.mod)*100)+'%',ok[3])}</div>`:
+     (done?`<div class="read">${metric(t('最低电量','Min charge'),measured(s.low,52)+' / 52 kWh',ok[0])}${metric(t('最高积热','Peak heat'),measured(s.high,2)+' / 2 kWh',ok[1])}${metric(t('计算用能','IT energy'),measured(s.work,135)+' / 135 kWh',ok[2])}${metric(t('洪水图下传','Downlink'),Math.floor(s.tx/duration(s.mod)*100)+'%',ok[3])}</div>`:
      `<div class="orbitMini">${ico(a.day?'solar':'moon')} ${num(a.solar)} kW <span>${t('电池','Cell')} ${num(s.battery)} kWh</span></div>`)+
      plot(fc.trace,s.time)+
      (done?primary('report',t('飞行报告','Flight report')):
        `<div class="read">
-       ${metric(t('预计日出','Dawn forecast'),num(fc.battery)+' / 52 kWh',fc.battery>=52-1e-6)}
-       ${metric(t('预计计算用能','IT forecast'),num(fc.work)+' / 135 kWh',fc.work>=135-1e-6)}
+       ${metric(t('预计日出','Dawn forecast'),measured(fc.battery,52)+' / 52 kWh',fc.battery>=52-1e-6)}
+       ${metric(t('预计计算用能','IT forecast'),measured(fc.work,135)+' / 135 kWh',fc.work>=135-1e-6)}
        ${metric(t('排热余量','Heat margin'),signed(a.margin)+' kW',a.margin>=0)}
        </div>
        ${range('load',t('IT 功率','IT power'),s.load,60,100,1,'kW')}
@@ -356,7 +388,10 @@ export function screen(p,u,t){
  const sectors=()=>[t('中继','Relay'),t('北方观测区','North sector'),t('南方观测区','South sector'),t('东部观测区','East sector')]
  function network(){
    const s=p.map,n=topology(s),i=s.pick,site=sites[i],online=s.built.includes(i)
+   const plan=routeBudget(s)
    const msg=n.win?t('三个观测区全部接入，可以启动星座。','All sectors online. Activate the constellation.'):
+     plan.undo?t(`补给还差 ${plan.total-17}。撤回最近 ${plan.undo} 次部署后可以重新选路。`,`Short by ${plan.total-17} supply. Undo ${plan.undo} deployment${plan.undo===1?'':'s'} to reopen a route.`):
+     n.available[i]&&plan.after>17?t(`部署 ${site[0]} 后将差 ${plan.after-17} 单位补给。可改选其他节点。`,`Deploying ${site[0]} leaves the route ${plan.after-17} supply short. Try another node.`):
      online?t('从琥珀色节点继续铺设，目标为 C、E、H。','Extend through amber sites to C, E and H.'):
      !n.access(i)?t('超出直连范围。先从已有节点铺设中继。','Out of range. Place a relay from the current network.'):
      n.funds<site[3]?t('补给不足，撤回不必要的中继。','Over budget. Undo an unnecessary relay.'):
@@ -366,7 +401,7 @@ export function screen(p,u,t){
      <div class="sites">${sites.map(([k,,,,goal],j)=>btn('pickSite:'+j,k,`node ${goal?'target':''} ${s.built.includes(j)?'built':n.available[j]?'possible':''} ${active(i===j)}`,pressed(i===j))).join('')}</div>
      <div class="read">${metric(site[0]+'　'+(i===0?t('主站','Home'):sectors()[site[4]]),online?t('已接入','Online'):site[3]+t(' 补给',' supply'),online||n.available[i])}
      ${metric(t('最大跨角','Link range'),(s.mod==='laser'?36:32)+'°')}</div>
-     ${hint(msg,n.win?'good':'')}
+     ${hint(msg,n.win?'good':plan.undo||n.available[i]&&plan.after>17?'hot':'')}
      ${s.built.length>1?btn('mapGroup',ico('solar')+t('进入我的编队','View my formation'),'secondary'):''}
      ${btn('mapKite',ico('orbit')+t('检视鸢号中继站','Inspect Kite relay'),'secondary')}
       ${n.win?btn('relayDrill:0',ico('laser')+t('双镜接力 · 可选','Relay drill · optional')+stars(p.handoffs[0]),'secondary'):''}
@@ -384,6 +419,26 @@ export function screen(p,u,t){
  const jobs=()=>[t('气象推演','Weather'),t('遥感归档','Earth archive'),t('夜面推理','Night inference'),t('低温观测','Cold optics'),t('深空训练','Deep training')]
  const desk=missionDesk(p,u,t,{title,brief,glyphs,jobs})
  const ops=operations(p,u,t,{primary,small,hint,metric,multi,names,jobs})
+ function designHint(s,stats){
+   const [,task,heat,reserve,mass]=blueprints[s.contract]
+   const min=Math.ceil(task/7.5)*5
+   const [cpu,work,cooling,energy]=stats.flags
+   if(stats.pass)return t('各系统就绪，可交付这座计算站。','Station ready for delivery.')
+   if(stats.max<min)return t(`至少需要 ${min} kW 算力。给舱位加装算力匣。`,`Need ${min} kW of IT. Fit an AI core in a bay.`)
+   if(!cpu)return t(`算力上限 ${stats.max} kW。调低负载或加装算力匣。`,`Capacity ${stats.max} kW. Lower the load or fit an AI core.`)
+   if(!work)return t(`目标 ${task} kWh。将 IT 功率提高到至少 ${min} kW。`,`For ${task} kWh of work, raise IT to at least ${min} kW.`)
+   if((!cooling||!energy)&&s.it>min)return t(`功率可降至 ${min} kW，仍能完成计算任务。`,`Trim IT to ${min} kW and still meet the work target.`)
+   if(!cooling)return s.fins<3?t('散热余量不足。展开更多散热板，或加装冷却泵。','Low heat margin. Add radiators or fit a pump.'):
+     t(`散热板已全部展开。加装冷却泵，补足 ${num(heat-stats.margin)} kW。`,`All panels open. Fit a pump. Cooling gap ${num(heat-stats.margin)} kW.`)
+   if(!energy){
+     // If even a full battery would miss the target, only adding capacity helps.
+     const required=reserve+(s.it+20)*35/60/.95
+     if(stats.cap<required)return t('即使满电也撑不过地影。给舱位加装储能匣。','A full charge falls short. Fit a battery for the eclipse.')
+     if(s.wings<7)return t('白昼充电不足。增加太阳翼对数，或加装增效器。','Daylight charging is short. Add a solar pair or a PV boost.')
+     return t('太阳翼已全部展开。加装增效器提高白昼发电量。','All wings open. Fit a PV boost to charge faster.')
+   }
+   return t(`超重 ${stats.mass-mass} t。清空多余舱位，或收减有余量的翼面。`,`Over by ${stats.mass-mass} t. Empty a spare bay or trim excess panels.`)
+ }
  function yard(){
    const s=p.yard,stats=designStats(s)
    const [,task,heat,reserve,mass]=blueprints[s.contract]
@@ -399,7 +454,7 @@ export function screen(p,u,t){
    ${metric(t('排热余量','Margin'),signed(stats.margin)+' / '+heat+' kW',stats.flags[2])}
    ${metric(t('日出储能','Dawn'),num(stats.dawn)+' / '+reserve+' kWh',stats.flags[3])}
    ${metric(t('发射质量','Mass'),stats.mass+' / '+mass+' t',stats.flags[4])}</div>
-   ${hint(!stats.flags[0]?t('算力不足。加装算力匣，或调低功率。','Install AI cores or lower IT power.'):stats.pass?t('各系统就绪，可交付这座计算站。','Station ready for delivery.'):t('点击舱位更换设备，让四项指标同时达标。','Select a slot to fit upgrades and meet all four targets.'),stats.pass?'good':'')}
+   ${hint(designHint(s,stats),stats.pass?'good':'')}
    <div class="linear">${s.history[idx]?ib('restoreJob:'+idx,'undo',t('载入已验收方案','Load certified design'),'secondary'):''}${primary('deliver',s.finished.includes(idx)?t('重新验收','Review again'):t('交付计算站','Deliver station'),'check',!stats.pass)}${ib('contracts','campaign',t('建造合同','Contracts'),'secondary')}</div>`
  }
 
@@ -452,6 +507,7 @@ export function screen(p,u,t){
  }
 
  function content(){
+  if(u.view==='until')return storyPanel(u.until,t)
   if(u.view==='farshore')return farUI(p,u,t)
   if(u.view==='preview')return previewBar(p,u,t)
   if(u.view==='film')return film()
@@ -474,7 +530,7 @@ export function screen(p,u,t){
   }
   if(u.view==='live'){
     const s=p.live
-    return `<div class="count">${small(t('已计算','PROCESSED'))}<strong>${num(s.work)} <em>kWh</em></strong><span>${t('积热','Heat')} ${num(s.hot)} / 2 kWh</span></div>`
+    return `<div class="count">${small(t('已计算','PROCESSED'))}<strong>${measured(s.work,135)} <em>kWh</em></strong><span>${t('积热','Heat')} ${measured(s.hot,2)} / 2 kWh</span></div>`
   }
   if(u.view==='yard'){
     const s=p.yard,m=designStats(s)
@@ -485,6 +541,7 @@ export function screen(p,u,t){
  function guide(){
   const v=u.view
   const lines={
+    until:untilHelp(t),
     farshore:farHelp(u.fr,t),
     gantry:u.hoist?.eva?boltHelp(t):u.hoist?.roof?roverHelp(t):u.hoist?.seed?nodeHelp(t):gantryHelp(t),
     berth:build.help(),
@@ -495,7 +552,7 @@ export function screen(p,u,t){
     t('归中并调到 0° 后按空格自动下放，或按 F 精密落座。两种方式都能完成主线。','Center at 0° and press Space to lower automatically, or F for a soft seat. Both complete the chapter.'),
     t('精密落座时，2 快降，1 微降，0 制停，3 回升。预计停距接近 300 mm 切微降，20 mm 左右制停。间隙 13–27 mm 且完全静止时按 E 锁止。触发保护后回升到 33 mm 以上。','For a soft seat, press 2 for fast descent, 1 for fine, 0 to brake and 3 to raise. Select Fine near a 300 mm stop gap. Brake near 20 mm and press E when stopped within 13–27 mm. Raise past 33 mm to reset a guard trip.'),
     t('空格暂停或继续，F 慢速，X 推进 0.25 秒并暂停，B 显示建议。未触发保护且偏差在 2 mm 内可获得三枚精度标记，不改变主线奖章。','Space pauses, F slows time, X advances a quarter second and pauses, and B gives guidance. No guard trips and ≤ 2 mm error earn three precision marks. Chapter medals are independent.')],
-    live:[brief()[4],t('地平线跟随时能看到站体追日。按 G 或点地图图标可固定站体，观察地球转动。降低动态效果会固定背景视角。','Track the horizon to see the station follow the Sun. Press G or use the map icon to hold the station steady. Reduced motion uses a fixed view.'),t('日出储能至少 52 kWh，计算用能至少 135 kWh，积热始终低于 2 kWh。每次事件都会自动暂停。','Retain 52 kWh, deliver 135 kWh of IT work and keep stored heat below 2 kWh. Events pause time.'),t('虚线预测沿用当前负载及散热板数，假设在窗口开启后立刻传输。35 分钟检查阀门，55 分钟入影。','Dotted forecasts assume current settings and the earliest possible downlink. Check valves at 35 min. Eclipse begins at 55.'),t('第 72–86 分钟启动下传，耗电 18 kW，需 5 分钟，光终端可减至 2 分钟。发送的是已算出的图块，日出仍需完成本圈计算配额。','Start downlink at 72–86 min. It draws 18 kW for 5 min, or 2 with laser. Send finished tiles and meet the full workload by sunrise.')],
+    live:[brief()[4],t('地平线跟随时能看到站体追日。按 G 或点地图图标可固定站体，观察地球转动。降低动态效果会固定背景视角。','Track the horizon to see the station follow the Sun. Press G or use the map icon to hold the station steady. Reduced motion uses a fixed view.'),t('日出储能至少 52 kWh，计算用能至少 135 kWh，积热始终低于 2 kWh。每次事件都会自动暂停。','Retain 52 kWh, deliver 135 kWh of IT work and keep stored heat below 2 kWh. Events pause time.'),t('奖励星各一颗，日出储能达到 56 kWh，或完成 138 kWh 计算且峰值积热低于 0.2 kWh。第 03 关的姿态会沿用到此。','Earn one bonus star for 56 kWh at dawn and one for 138 kWh of compute with peak heat below 0.2 kWh. Alignment carries over from 03.'),t('虚线预测沿用当前负载及散热板数，假设在窗口开启后立刻传输。35 分钟检查阀门，55 分钟入影。','Dotted forecasts assume current settings and the earliest possible downlink. Check valves at 35 min. Eclipse begins at 55.'),t('第 72 分钟起可下传，耗电 18 kW。常规链路需 5 分钟，最晚 81:00 开始。光终端需 2 分钟，最晚 84:00 开始。发送的是已算出的图块，日出仍需完成本圈计算配额。','Downlink draws 18 kW. Start between 72:00 and 81:00 for a 5-minute transfer, or by 84:00 with the 2-minute laser. Send finished tiles and meet the full workload by sunrise.')],
     map:[brief()[5],t('从 U 出发，依次点选金色节点并部署。C、E、H 用菱形标记。虚线预览视距内的路径。','From U, select amber sites and deploy. Diamond sites C, E and H must be reached. Dashed lines preview routes.'),t('每次部署消耗补给。撤回能全额回收，蓝绿色实线代表已连接。','Undo the last site for a full refund. Cyan paths are active.')],
     sunrise:sun.help(),
     ops:ops.guide(),
@@ -517,16 +574,21 @@ export function screen(p,u,t){
  }
  function modal(which){
   const idx=u.index
-  const headings={manifests:t('数据批次','Data manifests'),...ops.headings(),...build.headings(),art:t('概念图集','Art book'),chapters:t('任务选择','Mission select'),settings:t('设置','Settings'),vault:t('存档管理','Saved games'),help:t('操作指南','Flight guide'),about:t('模拟说明','Simulation notes'),pause:t('已暂停','Paused'),rack:t('装配舱位','Configure bay')+' '+pad(u.slot+1),contracts:t('建造合同','Contracts'),report:t('飞行记录','Flight log'),finale:t('地影计划','Mission archive'),delivered:t('验收报告','Handover'),restart:t('重新开始本关','Restart mission')}
+  const headings={postcard:t('日出飞行卡','Sunrise flight card'),manifests:t('数据批次','Data manifests'),...ops.headings(),...build.headings(),art:t('概念图集','Art book'),chapters:t('任务选择','Mission select'),settings:t('设置','Settings'),vault:t('存档管理','Saved games'),help:t('操作指南','Flight guide'),about:t('模拟说明','Simulation notes'),pause:t('已暂停','Paused'),rack:t('装配舱位','Configure bay')+' '+pad(u.slot+1),contracts:t('建造合同','Contracts'),report:t('飞行记录','Flight log'),finale:t('地影计划','Mission archive'),delivered:t('验收报告','Handover'),restart:t('重新开始本关','Restart mission')}
   let body=build.modal(which)||ops.modal(which)||''
   switch(which){
+    case 'postcard':body=`<div class="usPaper">
+       <p id="cardWait" role="status" ${u.card?'hidden':''}>${t('复核航迹与扭矩记录…','Verifying the flight and torque logs…')}</p>
+       <canvas id="orbitalCard" role="img" aria-label="${t('洪水图已送达，含本次运行的能量曲线、米墨巡检及扭矩记录。','Map delivered. Your battery trace, MIMO inspection and torque log.')}" ${u.card?'':'hidden'} width="1440" height="1800"></canvas>
+       ${btn('saveFlightCard',ico('camera')+t('保存 PNG','Save PNG'),'primary','id="saveFlightCard" '+disable(!u.card))}
+       </div>`;break
     case 'manifests':body=manifestMenu(p,u.dawn.kite,t);break
     case 'art':body=`<div class="artFrame"><img alt="${art[idx][+(p.lang==='en')]}" src="${imageSrc(artFiles[idx])}"></div>
      <div class="artcaption">${ib('artStep:-1','prev',t('上一张','Previous'))}<span>${pad(idx+1)} / ${art.length}　${art[idx][+(p.lang==='en')]}<small>${t('AI 概念图','AI CONCEPT')}</small></span>${document.body.classList.contains('flat')?'':btn('proof',ico('focus')+t('实机对照','Compare 3D'),'compareBook',disable(!u.ready))}${ib('artStep:1','next',t('下一张','Next'))}</div>
      ${albumRail(artFiles,idx,imageSrc,art,t)}`;break
     case 'chapters':body=desk.render();break
     case 'finale':{
-      body=(which==='finale'?`<div class="endpiece"><h2>${t('下一次日出','Another dawn')}</h2><p>${t('洪水图已送达。第一座计算站和三个观测区之间，光正在接力。','The map reached Earth. Light passes between three observation regions and the first station.')}</p>${small('UMBRA 35 / '+p.marks.reduce((a,b)=>a+b,0)+' / 18')}</div>`:'')+
+      body=(which==='finale'?`<div class="endpiece"><h2>${t('下一次日出','Another dawn')}</h2><p>${p.marks[4]?t('洪水图已送达。第一座计算站和三个观测区之间，光正在接力。','The map reached Earth. Light passes between three observation regions and the first station.'):t('北、南、东三个观测区已全部接入计算站。','The station now links the north, south and east observation regions.')}</p>${small('UMBRA 35 / '+p.marks.reduce((a,b)=>a+b,0)+' / 18')}</div>`:'')+
        (which==='finale'?btn('endGroup',ico('solar')+t('进入晨光编队','View your formation')+ico('next'),'choice')+btn('endKite',ico('orbit')+t('走近鸢号中继站','Visit Kite relay')+ico('next'),'choice'):'')+
        btn('chapters',ico('campaign')+t('全部任务','All missions')+ico('next'),'choice previewChoice')+
        `<div class="chapterList">${chapters.map((ch,i)=>btn('level:'+i,`<em>${pad(i+1)}</em>${ico(glyphs[i])}<span>${title()[i]}<small>${brief()[i]}</small></span>`+stars(p.marks[i])+ico('next'),'choice')).join('')}</div>
@@ -544,7 +606,7 @@ export function screen(p,u,t){
       ${btn('vault',ico('campaign')+'<span>'+t('存档管理','Saved games')+'</span>'+ico('next'),'choice')}
       <div class="linear">${btn('about',ico('info')+t('模拟说明','Credits'),'linkBtn')}${btn('close',t('完成','Done'),'secondary')}</div>
       ${small(u.stored?t('自动保存已开启','LOCAL AUTOSAVE'):t('此浏览器仅能临时保存','SESSION ONLY'))}</div>`;break
-    case 'pause':body=`<div class="pref">${primary('close',t('继续','Resume'),'play')}${btn('help',ico('info')+t('操作指南','Flight guide'),'choice')}${u.view==='ops'&&!u.transfer?btn('opsList',ico('link')+t('选择班次','Scenarios'),'choice'):''}${chapters.includes(u.view)?btn('restart',ico('reset')+t('重新开始本关','Restart mission'),'choice'):''}${btn('chapters',ico('campaign')+t('任务选择','Missions'),'choice')}${btn('home',ico('home')+t('返回主菜单','Main menu'),'choice')}</div>`;break
+    case 'pause':body=`<div class="pref">${primary('close',t('继续','Resume'),'play')}${btn('help',ico('info')+t('操作指南','Flight guide'),'choice')}${u.view==='ops'&&!u.transfer?btn('opsList',ico('link')+t('选择班次','Scenarios'),'choice'):''}${u.view==='until'?btn('usRestart',ico('reset')+t('从头开始','Restart Until Sunrise'),'choice'):''}${chapters.includes(u.view)?btn('restart',ico('reset')+t('重新开始本关','Restart mission'),'choice'):''}${btn('chapters',ico('campaign')+t('任务选择','Missions'),'choice')}${btn('home',ico('home')+t('返回主菜单','Main menu'),'choice')}</div>`;break
     case 'restart':body=`<p>${t('清空本关当前进度，保留已获得的勋章。','Restart this mission and retain medals.')}</p><div class="linear">${btn('close',t('取消','Cancel'),'secondary')}${primary('retry',t('重新开始','Restart'),'reset')}</div>`;break
     case 'help':body=guide();break
     case 'about':body=`<article><h2>UMBRA 35</h2>
